@@ -110,12 +110,14 @@ over-engineer*, *Avoiding autograd at inference*).
 
 ## Question 7
 
-In the Chapter 2 baseline on the A100, decode takes 336 ms of 379 ms (Table 3.11). Using Amdahl's Law, compute the
-largest end-to-end speedup you could get by making every non-decode stage take zero time. What does the result
-imply about where to focus next?
+In the Chapter 2 baseline on the A100, decode takes 336 ms of 379 ms (Table 3.11). Table 3.11 gives the bound for
+making every non-decode stage take zero time, 1.13×. Using Amdahl's Law, show how this bound follows from the two
+times, and explain why the bound on the T4 is larger. What does the result imply about where to focus next?
 
-**Answer.** The non-decode stages are 11% of the A100 request, so the largest speedup is 378.9 / 336.4, about
-1.13×. Work outside decode cannot reach the 2× target; the next work has to reduce decode time.
+**Answer.** The non-decode stages are 11% of the A100 request. If they take zero time, the request takes the decode
+time alone, so the largest speedup is 378.9 / 336.4, about 1.13×. On the T4 decode is a smaller share of the request,
+so removing the other stages removes a larger fraction of the time and the bound is 1.32×. Work outside decode
+cannot reach the 2× target; the next work has to reduce decode time.
 
 **Explanation.** Table 3.11 gives the same bound on the H100 (1.13×) and 1.32× on the T4, where decode's share is
 smaller; decode owns 89% of the A100 request, and its per-step overhead is the target of Chapter 4 (*Where the time

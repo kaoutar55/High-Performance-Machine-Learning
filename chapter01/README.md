@@ -16,7 +16,7 @@ Lab notebook for Chapter 1. You measure the ideas the chapter argues for on hard
 5. A short accuracy-performance gap demo: same model, same answer, very different cost per query.
 6. Answers to the end-of-chapter Knowledge Check.
 
-Save the end-to-end latency you measure. Chapter 2's regression test compares against it.
+Compare the stage shares you measure with those of Table 1.3.
 
 ## Versions
 

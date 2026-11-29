@@ -2,7 +2,7 @@
 
 Companion code for *High-Performance Machine Learning* (Packt) by **Dr. Kaoutar El Maghraoui**.
 
-A model that is accurate but too slow does not ship. Neither does one that is accurate but too expensive to serve, or one that crashes when traffic doubles. The book is built around that observation. It treats performance as a design concern from the first commit, and it walks through the techniques that actually move the needle: compilation, custom kernels, quantization, continuous batching, KV cache management, distributed training, accelerator portability.
+A model that is accurate but too slow does not ship. Neither does one that is accurate but too expensive to serve, or one that crashes when traffic doubles. The book is built around that observation. It treats performance as a design concern from the first commit, and it walks through the techniques that the book measures: compilation, custom kernels, quantization, continuous batching, KV cache management, distributed training, accelerator portability.
 
 The companion site, <https://kaoutar55.github.io/High-Performance-Machine-Learning/>, shows each chapter's notes and notebooks as readable pages, with an experiment map of the whole book and links back to the code here.
 
@@ -10,7 +10,7 @@ This repo holds runnable notebooks for every chapter. The same RAG case study ru
 
 ## Platforms
 
-The case study uses the same two models on every GPU. Absolute numbers change with the GPU and the host; the ratios and the principles the book teaches hold on all three.
+The case study uses the same two models on every GPU. Absolute numbers change with the GPU and the host; the ratios and the principles hold on all three GPUs measured.
 
 | Platform | Role in the book | Memory | Generator | Embedder | Naïve p50 latency (measured) |
 |---|---|---|---|---|---|
@@ -20,7 +20,7 @@ The case study uses the same two models on every GPU. Absolute numbers change wi
 
 The latencies are the medians of five independent runs of the Chapter 2 lab (100 requests each, PyTorch 2.14.1, Modal, 23 October 2026), as printed in Chapter 1, Table 1.3; the data is in [`case_study/reference_results/x5_2026-10-23/master_tables.md`](case_study/reference_results/x5_2026-10-23/master_tables.md).
 
-FP16 is used throughout because the T4 has no BF16 Tensor Core path. Chapter 6 has its own pin: its notebook (`chapter06_companion_2p14.ipynb`) is pinned to PyTorch 2.14.1 (CUDA 13.0 build) and Triton 3.8.0, and its reference measurements were taken on an NVIDIA H100 80GB HBM3 on 24 November 2026 (see its README). The Chapter 1 lab still contains an older hardware-tier recipe with smaller models for CPU-only machines.
+FP16 is used throughout because the T4 has no BF16 Tensor Core path. Chapter 6 has its own pin: its notebook (`chapter06_companion_2p14.ipynb`) is pinned to PyTorch 2.14.1 (CUDA 13.0 build) and Triton 3.8.0, and its reference measurements were taken on an NVIDIA H100 80GB HBM3 on 24 November 2026 (see its README). The Chapter 1 lab uses the hardware tiers of Table 1.2, with smaller models for CPU-only machines and 16 GB GPUs.
 
 ## Case study and principles
 
@@ -67,7 +67,7 @@ Each chapter folder has its own README, and Chapters 1 to 8 have a Colab-ready n
 ### Option 1: Google Colab
 
 1. Open the notebook on GitHub and click **Open in Colab**.
-2. *Runtime → Change runtime type → Hardware accelerator*: a T4 works for Chapters 1 to 5 and 7; Chapter 6 needs a GPU of compute capability 8.0 or newer (Triton does not support the T4), and an A100 or H100 matches the book's reference numbers.
+2. *Runtime → Change runtime type → Hardware accelerator*: a T4 works for Chapters 1 to 5 and 7; Chapter 6 needs a GPU of compute capability 8.0 or newer (Triton lists compute capability 8.0 and newer as supported, and the Chapter 6 notebook is tested only there), and an A100 or H100 matches the book's reference numbers.
 3. Run the cells top to bottom.
 
 That's the path most readers should take.

@@ -165,7 +165,7 @@ what hit rate does round-robin give, and what policy raises it?
 prefix of its prompt, raises it.
 
 **Explanation.** In experiment E8 with four replicas at 8 tasks per second, round-robin, session-affinity and
-prefix-aware routing reached hit rates of 53%, 71% and 83% (*Case Study: The Mature Multimodal, Agentic RAG System*,
+prefix-aware routing reached hit rates of 53%, 71% and 83% (*Case Study: A Multimodal, Agentic RAG System*,
 *Cache-aware routing*, Principle #49).
 
 ### Question 15

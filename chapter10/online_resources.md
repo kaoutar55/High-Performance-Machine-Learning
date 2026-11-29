@@ -2,7 +2,7 @@
 
 Efficient Model Adaptation and Maintenance
 
-This document collects the online resources that the print chapter refers to: the answers to the knowledge check and the references cited in the chapter, numbered as in the text. The tables and notes moved out of the print chapter are in the [chapter README](README.md#online-resources).
+This document collects the online resources that the print chapter refers to: the answers to the knowledge check, the hands-on exercises and the references cited in the chapter, numbered as in the text. The tables and notes moved out of the print chapter are in the [chapter README](README.md#online-resources).
 
 ## Knowledge check answers
 
@@ -79,6 +79,146 @@ reproducibility.
 **Explanation.** New facts belong in the retrieval index and new behaviors in the weights (Principle #41, *New facts
 and new behaviors*); in the case study an adapter trained on articles answered 2.5% of questions about them
 closed-book, against 79.0% for the base model with the articles retrieved. The gate is described in *Release gates*.
+
+## Exercises
+
+### Exercise 10.1: LoRA and QLoRA memory
+
+**Goal:** Compare the static training memory of Code 10.1 with the peak memory of short LoRA and QLoRA runs on your own GPU (*Memory of full fine-tuning*, *QLoRA and 4-bit base weights*, Principle #38).
+
+**What to run:** `python train_memory.py` from `chapter10/` on a CPU. Then, in the training environment of the chapter's technical requirements, with `CH10_VOL` set to a local directory:
+
+```bash
+cd chapter10
+python prep_data.py --skip-probe
+python train_peft.py --model gemma-2b --method lora --max-steps 100
+python train_peft.py --model gemma-2b --method qlora --max-steps 100
+```
+
+Gemma-2B runs on a 16 GB GPU such as the Colab T4, where `train_peft.py` trains in FP16. Llama-3.1-8B (`--model llama-3.1-8b`) needs a 40 GB or 80 GB GPU for LoRA; compare your QLoRA prediction with the memory of your GPU before you run it. On Modal, `modal run chapter10/modal_app.py::train --model gemma-2b --method qlora --gpu T4 --extra "--max-steps 100"` runs the same QLoRA step count on a T4.
+
+**Predict first:** For your model and rank, write down the static memory of each method from the counts in Code 10.1: 16 bytes per parameter for full fine-tuning; 2 bytes per frozen parameter plus 16 per adapter parameter for LoRA; 4.127/8 bytes per linear-layer parameter, 2 per embedding parameter and 16 per adapter parameter for QLoRA. Add the activation memory that Table 10.10 implies for 1,024-token sequences with gradient checkpointing, the gap between the measured peak and the static count on the H100.
+
+**Measure:** Read `peak_mem_gb` and `tokens_per_s` from `$CH10_VOL/runs/<run>/train_metrics.json`, and record the GPU name and the package versions. Run each configuration twice, and once more with `--max-len 512`, to see the run-to-run spread and the part of the peak that scales with the sequence length.
+
+**Check:** The measured peak minus your static count is the activation memory, and it should fall with `--max-len`. A peak below the static count points to a precision that differs from the count's assumption, as in the Gemma-2B full fine-tuning row of Table 10.10; on the T4, `train_peft.py` keeps the trainable weights in FP32 under FP16 mixed precision. Compare the ratio of QLoRA to LoRA throughput with Table 10.10: in the case study QLoRA was slightly faster with bitsandbytes 0.50.2, and the ratio depends on the GPU and the library version.
+
+### Exercise 10.2: Rank and learning-rate sweep
+
+**Goal:** Measure how the rank, the scaling rule and the learning rate change the target accuracy and the drift from the base model (*Rank, scaling, target modules and learning rate*, Table 10.2, and the rank sweep in the online resources of `chapter10/README.md`).
+
+**What to run:** `train_peft.py` on Gemma-2B with LoRA at ranks 4, 16 and 64 (`--rank`), each at learning rates 5e-5, 1e-4 and 2e-4 (`--lr`), and with `--rslora` at ranks 16 and 64. `--max-examples 5000 --epochs 1` lowers the cost of each run. The default run name contains the model, method, rank, `rs` and seed, so pass `--run` with a name that includes the learning rate. Evaluate each adapter in the serving environment with `python eval_quality.py --model gemma-2b --run <run> --task hotpot --limit 1000` and with `--task kl`, which reads the RAG prompts given by `--rag-prompts`. A 16 GB GPU holds each Gemma-2B LoRA run. On Modal, `modal run chapter10/modal_app.py::train --model gemma-2b --method lora --rank 64 --extra "--lr 1e-4 --rslora"` runs one configuration.
+
+**Predict first:** Compute the adapter size at each rank from r(d + k) parameters per adapted layer (Code 10.1) at 2 bytes per parameter. `train_peft.py` sets α = 2r, so the α / r factor is 2 at every rank and the rsLoRA factor α / √r is 2√r: write down that factor for each rsLoRA run, and predict the rank and learning rate at which rsLoRA stops training. From the studies cited in the chapter, predict how far the learning rate with the highest exact match moves with the rank under α / r scaling.
+
+**Measure:** For each run, record HotpotQA exact match with its paired standard error against the base model, the KL divergence from the base model, the final training loss in the trainer's log, and the adapter file size. Repeat the two configurations with the highest exact match with `--seed 1` and `--seed 2`.
+
+**Check:** Compare the trends with the learning-rate and rank-sweep tables in `chapter10/README.md`. A difference between two configurations smaller than the paired standard error (about 1.6 points in the rank sweep) or the seed standard deviation is not resolved by the sweep. If rsLoRA diverges at a high rank, rerun it at a lower learning rate before you compare it with α / r scaling, because the case study shows that rsLoRA at high rank needs its own learning-rate sweep.
+
+### Exercise 10.3: Serving several adapters with vLLM
+
+**Goal:** Measure the serving cost of unmerged adapters against a merged adapter, and check that merging leaves the answers unchanged (*Serving fine-tuned adapters*, Principle #39, Table 10.13).
+
+**What to run:** Merge a trained adapter in the training environment, then benchmark and evaluate in the serving environment (vLLM 0.33.0), from `chapter10/`:
+
+```bash
+python merge_adapter.py --model llama-3.1-8b --run <run>
+python serve_bench.py --model llama-3.1-8b --mode base
+python serve_bench.py --model llama-3.1-8b --mode merged --run <run>
+python serve_bench.py --model llama-3.1-8b --mode unmerged --run <run> --adapters 1
+python serve_bench.py --model llama-3.1-8b --mode unmerged --run <run> --adapters 4
+python serve_bench.py --model llama-3.1-8b --mode unmerged --run <run> --adapters 16
+python eval_quality.py --model llama-3.1-8b --run <run> --task hotpot
+python eval_quality.py --model llama-3.1-8b --run <run> --merged --task hotpot
+```
+
+Llama-3.1-8B uses an 80 GB GPU, as in Table 10.13. On a 16 GB GPU, use `--model gemma-2b` with a Gemma-2B adapter and a lower list of request rates in `--rates`. In unmerged mode, `serve_bench.py` registers N copies of the adapter under different names, so each request in a batch uses a distinct adapter.
+
+**Predict first:** At small batch, a decode step reads the base weights once and each distinct adapter in the batch once. From the parameter counts that `train_memory.py` prints, at 2 bytes per parameter, write down the byte bound on the TPOT increase for 1, 4 and 16 distinct rank-16 adapters. Predict whether the merged adapter's TPOT and capacity match those of the base model.
+
+**Measure:** Record the single-request TPOT, the capacity and the TTFT p90 at capacity that `serve_bench.py` reports for each configuration, with the vLLM version. The script runs 60 s per rate; repeat the rates next to each capacity limit three times. Record HotpotQA exact match for the merged and the unmerged adapter on the same items, with their paired difference.
+
+**Check:** The merged adapter should match the base model within the run-to-run spread, and the unmerged adapters should exceed the byte bound by an amount that grows with the number of distinct adapters, as in Table 10.13. The benchmark reuses its prompts with prefix caching on, so its capacity applies to a workload that repeats prompts, as the discussion of Table 10.13 explains. A QLoRA adapter merged into the BF16 weights is applied to weights that differ from the NF4 weights it was trained against; the chapter measured a change of 0.1 points in exact match for Llama-3.1-8B. A larger change points to a merge into a different base revision or data type: compare the base model and revision recorded with the adapter with those used by `merge_adapter.py`.
+
+### Exercise 10.4: Token-level distillation
+
+**Goal:** Work through the token-level loss of Code 10.4, its temperature and the storage cost of teacher logits, then train a 1B student with it (*Knowledge distillation*, *Distillation methods for LLMs*).
+
+**What to run:** On a CPU, the function `kd_loss` of Code 10.4, defined in `chapter10/distill.py`, on random logits:
+
+```python
+import torch
+V = 1000
+labels = torch.randint(0, V, (2, 16))
+teacher = 3 * torch.randn(2, 16, V)
+student = torch.randn(2, 16, V, requires_grad=True)
+for T in (1.0, 2.0, 4.0):
+    loss = kd_loss(student, teacher, labels, T=T, alpha=1.0)
+    loss.backward()
+    print(T, loss.item(), student.grad.norm().item())
+    student.grad = None
+```
+
+Then, with the merged Llama-3.1-8B teacher of Exercise 10.3 (`--teacher-run` names it), run `python distill.py --arm tokenkd --student llama-3.2-1b --max-examples 2000` and `python distill.py --arm sft --student llama-3.2-1b --max-examples 2000` on an 80 GB GPU, which holds the teacher and the student together. On Modal, `modal run chapter10/modal_app.py::distill --arm tokenkd` runs the full arm.
+
+**Predict first:** Write down how the gradient norm of the soft term should change with T when the T² factor is kept and when it is removed (*Knowledge distillation*). Compute the storage of the teacher's full logits for your training set, tokens × vocabulary size × 2 bytes, and of the 20 largest logits with their indices, tokens × 20 × (bytes per value + bytes per index).
+
+**Measure:** Record the loss and the gradient norm at each temperature, with and without the T² factor (edit a copy of `kd_loss`). For the two students, record HotpotQA exact match (`eval_quality.py --model llama-3.2-1b --run distill-llama-3.2-1b-<arm> --task hotpot`), IFEval (`--task forget --forget-tasks ifeval:0`) and the GPU-hours that `distill.py` writes to the run's `train_metrics.json`.
+
+**Check:** With the T² factor, the gradient norms at the three temperatures should stay within a small factor of each other. Compare the students with Table 10.14. In the case study the token-level student scored 0.3 ± 0.9 points above the SFT student, with a different data budget and loss coverage; with the same `--max-examples` for both arms, your comparison holds the data budget fixed. A difference smaller than its paired standard error does not rank the two training signals.
+
+### Exercise 10.5: Sequence-level distillation across tokenizers
+
+**Goal:** Distill through generated text, the form that remains when the teacher and the student use different tokenizers (*Distillation methods for LLMs*, Table 10.3, Principle #40).
+
+**What to run:** From `chapter10/`, generate the teacher's answers in the serving environment with `python distill.py --arm sft --make-teacher-data`, which writes `teacher_answers.jsonl`. Then train students with `--arm seqkd` and with `--arm sft`, each for `--student llama-3.2-1b` and `--student gemma-2b`. Teacher generation needs a GPU that holds Llama-3.1-8B in BF16 in vLLM, 40 GB or 80 GB. The students are trained on all of their weights, which needs an 80 GB GPU such as the Colab A100 runtime of Chapter 11 or a Modal A100-80GB. On Modal, `modal run chapter10/modal_app.py::distill --arm sft --make-teacher-data` generates the answers and `modal run chapter10/modal_app.py::distill --arm seqkd --student gemma-2b` trains one student.
+
+**Predict first:** Write down the student-to-teacher ratio of single-request TPOT that the weight-read bound predicts, the weight bytes of the student divided by those of the teacher, and the GPU-hours of one teacher generation pass over the training prompts at the teacher's throughput. Predict the sign of the change in HotpotQA exact match and in IFEval from `sft` to `seqkd` for each student.
+
+**Measure:** Record HotpotQA exact match and IFEval for each student, the GPU-hours of the teacher generation and of each training run, and the single-request TPOT of each student architecture with `python serve_bench.py --mode base --model llama-3.2-1b` and `--model gemma-2b`; the case study measured TPOT on the base model of each architecture. Read 20 teacher answers next to their reference answers and note the differences in length and format.
+
+**Check:** Compare with Table 10.14. The measured TPOT ratio should lie above the byte ratio, because a fixed per-step cost (kernel launches, synchronization, sampling) takes a larger share of a small model's step; Chapter 11 measures this cost. A drop in IFEval after either arm points to the training targets: the Gemma-2B students of the case study were trained on short answers and lost about half of a low IFEval score.
+
+### Exercise 10.6: A release gate that measures forgetting
+
+**Goal:** Build the release gate of *Release gates* for two candidate adapters, with the forgetting suite and the KL divergence that Principle #37 calls for.
+
+**What to run:** Train two Gemma-2B candidates, a LoRA adapter and one with 10% general instruction data (`train_peft.py --mix-general 0.1`). In the serving environment, from `chapter10/`, evaluate the base model (omit `--run`) and each candidate:
+
+```bash
+python eval_quality.py --model gemma-2b --run <run> --task hotpot --limit 1000
+python eval_quality.py --model gemma-2b --run <run> --task abstain
+python eval_quality.py --model gemma-2b --run <run> --task forget --forget-tasks gsm8k_cot:8:250,ifeval:0
+python eval_quality.py --model gemma-2b --run <run> --task kl
+python serve_bench.py --model gemma-2b --mode unmerged --run <run> --adapters 1
+```
+
+A 16 GB GPU runs the Gemma-2B evaluations. Compute each gate quantity as a paired difference from the per-item results in `$CH10_VOL/results/eval/` and the per-sample logs of lm-evaluation-harness, and apply the thresholds:
+
+```python
+import math
+
+def paired(base, cand):
+    """Per-item scores (0 or 1) for the same items in the same order."""
+    d = [c - b for b, c in zip(base, cand)]
+    n = len(d); m = sum(d) / n
+    sd = math.sqrt(sum((x - m) ** 2 for x in d) / (n - 1))
+    return 100 * m, 100 * sd / math.sqrt(n)    # points, paired standard error
+
+def gate(r, min_gain, max_drop, max_kl, max_tpot_ratio):
+    gain, se = r["hotpot"]
+    ok = gain - 2 * se > min_gain
+    for task in ("abstain", "gsm8k", "ifeval"):
+        change, se = r[task]
+        ok = ok and change + 2 * se > -max_drop
+    return ok and r["kl"] <= max_kl and r["tpot_ratio"] <= max_tpot_ratio
+```
+
+**Predict first:** Before any run, write down the thresholds: the smallest HotpotQA gain worth a release, the largest drop allowed in abstention F1 and on each forgetting task, the largest KL divergence and the largest TPOT increase. Then predict from Table 10.11 and the rank sweep which candidate passes.
+
+**Measure:** Record each gate quantity with its paired standard error, the KL divergence in nats per token, the TPOT and capacity from `serve_bench.py`, and the items that Table 10.8 lists: base model and revision, data version, recipe, seed and library versions.
+
+**Check:** Compare the measured changes with Table 10.11 and with your thresholds. A drop smaller than about two paired standard errors is not established by one seed at these item counts; rerun with more items (`--limit`) or more seeds before a candidate passes or fails on it. A large KL divergence with small changes in the task scores points to a change in answer format or length: compare the generations of the base model and the candidate on the KL prompt set.
 
 ## References
 

@@ -2,7 +2,7 @@
 
 Writes ref_cpu_fp32.npy (logits), ref_tokens.npy (128 greedy tokens per prompt) and ref_ids.json (prompt ids),
 which every other platform reuses so that all logits are computed on the same token sequences.
-Runs on a CPU in about an hour for 32 prompts; run it once on Modal (cpu=16) or locally.
+Runs on a CPU in about an hour for the 22 prompts; run it once on Modal (cpu=16) or locally.
 """
 import json, os, sys
 import numpy as np, torch

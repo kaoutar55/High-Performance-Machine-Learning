@@ -114,7 +114,7 @@
  },
  "quality": {
   "dense_bf16": {
-   "blue_vela": {
+   "gpu_cluster": {
     "gsm8k_flexible_extract": 0.8529188779378317,
     "gsm8k_strict_match": 0.8498862774829417,
     "ifeval_prompt_strict": 0.744916820702403,

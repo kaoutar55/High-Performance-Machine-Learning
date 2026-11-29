@@ -137,56 +137,52 @@ Why it fails. After step one the bottleneck has shifted. With the launch gaps go
 
 ## Question 7
 
-Construct a regression test in pseudocode that catches a 15% latency regression in the RAG decode stage on a T4. State the warmup policy, iteration count, and threshold-with-margin, and discuss the tight-versus-loose threshold trade-off.
+Construct a regression test in pseudocode that would catch a 10% regression in the median decode time of the RAG pipeline on a T4 GPU. State your warm-up policy, the number of queries, how you measure the run-to-run spread of the baseline, and the spread above which the test should report NOISY. What is the trade-off between a tight threshold (more regressions caught) and a loose threshold (fewer false alarms)?
 
-**Solution.** The test encodes the property we care about as an automated check with a bounded, statistically sound, hardware-pinned measurement, so a later refactor or library upgrade cannot quietly erode the gain (Principle #5). The design choices:
+**Solution.** The test follows section 7 of the lab notebook (chapter02/chapter02_lab.ipynb). It encodes Principle #5 as an automated check, so a later refactor or library upgrade cannot undo the gain unnoticed.
 
-- Warmup policy: discard the first iterations entirely, since the first GPU iteration includes JIT compilation, kernel cache population, and CUDA context creation and runs 5 to 50 times slower than steady state. Use 10 warmup iterations, not recorded.
-- Iteration count: 50 measured iterations after warmup, enough to estimate p95 with a stable noise floor while keeping the test well under the 10-minute CI budget.
-- Timing: synchronize the device around the timed region (CUDA events, or torch.cuda.synchronize before start and before stop), or the measurement captures kernel queue time rather than execution time.
-- Threshold with margin: pin the baseline p95 captured on the same physical T4, and set the fail threshold at 1.15 times that baseline so a true 15% regression trips it, with the recorded baseline itself taken with margin over run-to-run noise. The regression gate here is deliberately the 15% the question asks us to catch; the general chapter guidance of a 1.1 to 1.2x margin is the band this sits in.
+- Warm-up policy: run 10 warm-up queries in the same process before any timed run and discard them. The first call of a GPU operation includes CUDA context creation, library loading and kernel selection; in this chapter's measurements the first batched matrix multiply took 136 times the steady-state time on the A100 and 344 times on the H100 (Figure 2.4).
+- Number of queries: each run times the decode stage of 20 queries and takes their median.
+- Timing: synchronize the device before the timer starts and before it stops (CUDA events or torch.cuda.synchronize), so the timer includes the execution of the queued kernels.
+- Baseline and spread: measure the baseline three times. The baseline is the median of the three run medians, and the spread is (largest median minus smallest median) divided by the baseline.
+- NOISY threshold: the margin is 10%, so the test reports NOISY and gives no verdict when the spread exceeds 5%, half the margin. Above that spread the GPU cannot separate a 10% regression from its own run-to-run variation.
+- Verdict: FAIL when the candidate median exceeds 1.10 times the baseline, PASS otherwise.
+- Same machine: the baseline records the GPU, the driver and the PyTorch version, and the test refuses a baseline saved with a different one.
 
 ```
-# Regression test: RAG decode stage, T4 GPU
-# Runs in CI on a hardware-pinned T4 on every pull request.
+MARGIN = 1.10              # fail above 10% over the baseline
+NOISE_LIMIT = (MARGIN - 1) / 2   # 0.05: spread above this gives NOISY
+N_QUERIES = 20
+BASELINE_RUNS = 3
+WARMUP_QUERIES = 10
 
-BASELINE_P95_MS = 4270.0      # decode-stage p95 locked in when the
-                              # optimization was accepted, same T4
-REGRESSION_FACTOR = 1.15      # fail on a 15% slowdown
-THRESHOLD_MS = BASELINE_P95_MS * REGRESSION_FACTOR   # 4910.5 ms
+def decode_median(n=N_QUERIES):
+    times = []
+    for q in QUERIES[:n]:
+        synchronize_device(); t0 = timer()
+        run_decode(q)                       # fixed prompt, 20 output tokens, batch 1
+        synchronize_device(); times.append(timer() - t0)
+    return median(times)
 
-WARMUP_ITERS = 10
-MEASURE_ITERS = 50
+def save_baseline():
+    for q in QUERIES[:WARMUP_QUERIES]:     # warm-up, not recorded
+        run_decode(q)
+    medians = [decode_median() for _ in range(BASELINE_RUNS)]
+    base = median(medians)
+    spread = (max(medians) - min(medians)) / base
+    write_json(BASELINE_FILE, {
+        "decode_p50": base, "spread": spread, "too_noisy": spread > NOISE_LIMIT,
+        "gpu": gpu_name(), "driver": driver_version(), "torch": torch_version()})
 
-def test_decode_latency_regression():
-    model, inputs = load_rag_decode_fixture()   # fixed prompt, 20 output tokens, BS=1
-
-    # Warmup: not recorded, absorbs JIT + context + cache population
-    for _ in range(WARMUP_ITERS):
-        run_decode(model, inputs)
-    synchronize_device()
-
-    # Measure: device-synchronized timing per iteration
-    samples_ms = []
-    for _ in range(MEASURE_ITERS):
-        start = cuda_event(); stop = cuda_event()
-        start.record()
-        run_decode(model, inputs)
-        stop.record()
-        synchronize_device()
-        samples_ms.append(start.elapsed_time(stop))
-
-    p95 = percentile(samples_ms, 95)
-    stddev = std(samples_ms)
-
-    # Report full distribution, not just the mean
-    log(f"decode p50={percentile(samples_ms,50):.1f}ms "
-        f"p95={p95:.1f}ms sd={stddev:.1f}ms "
-        f"threshold={THRESHOLD_MS:.1f}ms")
-
-    assert p95 <= THRESHOLD_MS, (
-        f"decode p95 {p95:.1f}ms exceeds {THRESHOLD_MS:.1f}ms "
-        f"({REGRESSION_FACTOR:.2f}x baseline): latency regression")
+def regression_test(candidate_median):
+    b = read_json(BASELINE_FILE)
+    if (b["gpu"], b["driver"], b["torch"]) != (gpu_name(), driver_version(), torch_version()):
+        raise RegressionError("baseline is from another setup: save a new baseline")
+    if b["too_noisy"]:
+        return "NOISY"                      # no verdict on this GPU
+    if candidate_median > MARGIN * b["decode_p50"]:
+        raise RegressionError("decode median more than 10% above the baseline")
+    return "PASS"
 ```
 
-Trade-off between a tight and a loose threshold. A tight threshold (margin close to 1.0, say 1.05) catches small regressions early, including slow drift that a loose gate would let accumulate across many pull requests, but it sits close to the measurement noise floor and produces false alarms when ordinary run-to-run variance pushes a clean build over the line. On a free-tier-style T4 with thermal throttling and noisy neighbors, that flapping erodes trust in the gate and trains developers to ignore or re-run it. A loose threshold (say 1.25) almost never flaps, so a failure is a real signal, but it lets genuine regressions up to that size ship unnoticed, and several sub-threshold regressions can stack into a large cumulative loss that no single pull request ever tripped. The resolution is to set the margin from the measured noise (flag only when the change exceeds the standard deviation band of the baseline), pin the hardware so machine-to-machine variance is removed, and report the full distribution so a human can see drift before it crosses the line. For a 15% target with a well-controlled T4, a 1.15 factor is the defensible middle: comfortably above typical noise, tight enough that a true 15% regression cannot hide.
+Trade-off between a tight and a loose threshold. A tight margin, for example 5%, catches smaller regressions, including slow drift across many pull requests, but under the same rule it needs a GPU whose run-to-run spread is below half of that margin, and on a shared GPU more runs report NOISY or fail without a code change. A loose margin, for example 20%, gives fewer false alarms, but regressions below 20% pass, and several of them can add up to a large loss that no single pull request trips. Set the margin from the measured spread of the baseline runs, keep the hardware fixed, and print the GPU clock with each result so a slow run on a throttled GPU can be repeated before anyone looks for a code change. The chapter reports both cases on T4s: on Modal in November 2026 most containers repeated their own baseline within about 6%, and on a Colab Pro T4 on 25 November 2026 the three baseline runs differed by 16.6%, so the test reported NOISY.

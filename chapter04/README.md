@@ -28,6 +28,12 @@ Open the notebook in Google Colab, set Runtime > Change runtime type > T4 GPU, a
 The print chapter refers to the material below. It is version-specific: check it against the PyTorch and transformers
 releases you run.
 
+- [`online_resources.md`](online_resources.md): Exercises 4.1 to 4.5, with the goal, the run, the prediction to write
+  down first, the measurement and the check for each. They expand the five exercises of the notebook.
+- The end-to-end compiled request of 28 November 2026:
+  [`case_study/results/review_followup_2026-11-28.json`](../case_study/results/review_followup_2026-11-28.json)
+  (driver: [`case_study/modal_review_followup.py`](../case_study/modal_review_followup.py)).
+
 ### CUDA graphs with a hand-compiled forward: failure on PyTorch 2.14.1 and 2.15.0
 
 With `mode="reduce-overhead"`, which adds CUDA graphs, the hand-compiled forward of Gemma-2B-IT with a static KV cache
@@ -60,26 +66,4 @@ gradient tracking and is the configuration to test next.
 
 ### Knowledge check answers
 
-1. (b) An FX graph and a set of guards. The guards record the assumptions (types, shapes, values) under which the
-   captured graph can be reused.
-2. (c) Graph breaks split the model into eager-mode sections, so the small kernels and the launch gaps between them
-   remain.
-3. (b) The elementwise chain is memory-bandwidth-bound, and fusion removes the intermediate reads and writes; the large
-   matmul is compute-bound, so the traffic that fusion removes is a small share of its time.
-4. (c) reduce-overhead. Batch-1 decode is launch-bound, and CUDA graphs replay the whole step with one launch. See the
-   answer note below for what happened in the case study.
-5. (b) Remove `dynamic=False` so that the default marks the varying dimension symbolic after the first recompile, or
-   mark the sequence dimension dynamic before the first call.
-6. (c) On the A100, per-step overhead took most of each eager decode step, and compilation removed it. On the T4 the
-   GPU was already busy for 99% of each eager step (Chapter 2, Figure 2.13), so removing launches did not shorten it;
-   compilation gave 0.88x in the reference runs and 1.05x in a later run.
-7. (b) The first compilation specialized on the first sequence length; the second call with a new length recompiled
-   with the dimension symbolic. Marking the sequence dimension with `torch._dynamo.mark_dynamic` before the first call
-   gives one compilation.
-
-### Knowledge check, question 4: answer note
-
-Answer: (c). reduce-overhead targets the per-step launch overhead of batch-1 decode with CUDA graphs. In the case
-study, transformers' automatic compilation used it for the decode step and ran; compiling `model.forward` by hand with
-it crashed with PyTorch 2.14.1 and 2.15.0 (see the first item above). Principle #10 still applies: start with the
-default mode, then try reduce-overhead where the work is launch-bound.
+The answers to the chapter's knowledge check are in [`knowledge_check_solutions.md`](knowledge_check_solutions.md).

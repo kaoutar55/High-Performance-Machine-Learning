@@ -2,7 +2,7 @@
 
 Navigating the Accelerator and Compiler Landscape
 
-This document collects the online resources that the print chapter refers to: the answers to the knowledge check and the references cited in the chapter, numbered as in the text. The tables and notes moved out of the print chapter are in the [chapter README](README.md#online-resources).
+This document collects the online resources that the print chapter refers to: the answers to the knowledge check, the hands-on exercises and the references cited in the chapter, numbered as in the text. The tables and notes moved out of the print chapter are in the [chapter README](README.md#online-resources).
 
 ## Knowledge check answers
 
@@ -116,6 +116,119 @@ propagate and the compiler inserts the collectives, so you would expect new all-
 resharding of the changed weight, that the Python code does not show.
 
 **Explanation.** *Sharding in JAX and PyTorch*; the communication costs of Chapter 7 apply unchanged.
+
+## Exercises
+
+### Exercise 11.1: Decode bounds
+
+**Goal:** Compute the bandwidth bound of a batch-size-1 decode step on your GPU and compare it with the time per output token of three software stacks (*The Roofline model for SRAM-resident designs*, *Predictions* in the case study, Figure 11.10, Principle #42).
+
+**What to run:** `chapter11/colab/gpu_reference_v3.py` with `chapter11/common.py` in the same directory, as `chapter11/colab/HPML_Ch11_GPU_case_study.ipynb` arranges them. `python gpu_reference_v3.py torch` measures PyTorch eager and `torch.compile` with a static cache; `python gpu_reference_v3.py vllm` measures vLLM 0.33.0 in its own process. `CH11_MODEL` selects the model, `CH11_TAG` the name of the output files and `CH11_REPEATS` the number of repeats. Gemma-2B-IT runs on a 16 GB GPU such as the Colab T4 or L4 (the script uses FP16 on GPUs without BF16 support); Llama-3.1-8B-Instruct needs a GPU with 40 GB or more, such as an A100 or H100. The script writes `case_study_gpu_<gpu>_<tag>.json`.
+
+**Predict first:** For each model, write down the bound on your GPU, weight bytes ÷ memory bandwidth, with 5.0 GB for Gemma-2B and 16.1 GB for Llama-3.1-8B in 16-bit formats and the bandwidth from your GPU's datasheet. Write down the 16-bit ridge point, peak FLOP/s ÷ bandwidth, and its distance from the intensity of a decode step, about 1 FLOP/B. Predict the order of the three stacks and their ratios to the bound from Tables 11.8 and 11.9.
+
+**Measure:** Record `tpot_b1_ms`, `tpot_b16_ms` and `prefill_ms` for each stack as medians of three repeats, with the environment record in the JSON file and the host's CPU model and core count.
+
+**Check:** Divide each measured TPOT by the bound and compare the ratios with Tables 11.8 and 11.9. Compute the achieved bandwidth, weight bytes ÷ TPOT, for both models, and fit the two vLLM points to TPOT = weight bytes ÷ bandwidth + c, as the case study did, to estimate the fixed cost c per step on your GPU. Eager and compiled rows that differ from the book by up to a factor of two reflect the host CPU (*Configurations and method*). A vLLM row far from the book's ratio points to a configuration difference, which the environment record shows.
+
+### Exercise 11.2: A JAX port
+
+**Goal:** Practice JAX's transformations and its compilation for each input shape, then run a case-study generator in JAX (*JAX: transformations of pure functions*, Table 11.3, *What the port uncovered*).
+
+**What to run:** `python chapter11/jax_basics.py` on a CPU, GPU or TPU, then the sketch below appended to it. On a Colab TPU runtime, run `chapter11/tpu/run_jax.sh` with `jax_basics.py`, `sharding_compare.py` and `jax_gemma.py` in the same directory. The script removes TensorFlow from the image and installs KerasHub without its dependencies, the workaround described in `chapter11/README.md`, and then times Gemma-2B-IT with `jax_gemma.py speed`.
+
+```python
+import time
+f = jax.jit(mlp)
+for n in (64, 64, 128, 128, 256):
+    x = jnp.ones((n, 512))
+    t0 = time.perf_counter()
+    f(params, x).block_until_ready()
+    print(n, round((time.perf_counter() - t0) * 1e3, 2), "ms")
+
+def mlp_branch(params, x):
+    h = jax.nn.gelu(x @ params["w1"])
+    if h.sum() > 0:                  # Python branch on a traced value
+        h = h * 0.5
+    return h @ params["w2"]
+
+jax.jit(mlp_branch)(params, x)       # record the error, then rewrite with jax.lax.cond
+```
+
+**Predict first:** Write down which of the five calls compile and which reuse a compiled program, and what `jax.jit` does with the Python branch while it traces. For the TPU run, write down the decode bound of Exercise 11.1 for Gemma-2B on the TPU generation you have, with the bandwidth from Google's documentation.
+
+**Measure:** Record the time of each call. After rewriting the branch with `jax.lax.cond`, record the first-call time and the steady-state time of the jitted function. On the TPU, record the compile time, prefill and TPOT that `jax_gemma.py` reports, and the versions of JAX, Keras and KerasHub that `run_jax.sh` prints.
+
+**Check:** A call with a new shape should take much longer than a repeated call with a shape already seen; this is the recompilation that Table 11.3 lists for JAX. On a v5e, compare your TPU row with the JAX row of Table 11.8. The chapter's JAX and TorchTPU rows differ in harness as well as in framework: KerasHub compiles the whole generation loop, and Hugging Face generate launches each step from Python. A comparison of your JAX result with a TorchTPU run on the same chip needs the same prompt length and the same loop structure before it attributes a difference to the framework.
+
+### Exercise 11.3: Sharding in DTensor and JAX
+
+**Goal:** Find where each framework inserts communication for a sharded matrix multiplication, and predict it for two layouts of the weight (*Sharding in JAX and PyTorch*, Code 11.2).
+
+**What to run:** `chapter11/sharding_compare.py`. The PyTorch part needs two GPUs: `torchrun --nproc_per_node=2 sharding_compare.py torch`; `chapter11/h100/modal_ch11_fixups.py` includes the same DTensor check on two H100s. The JAX part runs on any CPU, including a Colab CPU runtime, with eight simulated devices:
+
+```bash
+JAX_PLATFORMS=cpu XLA_FLAGS=--xla_force_host_platform_device_count=8 python sharding_compare.py jax
+```
+
+Then edit a copy of the script to shard the weight by columns, `[Shard(1)]` in the PyTorch part and `P(None, "data")` in the JAX part, and run both parts again.
+
+**Predict first:** For the row-sharded weight of Code 11.2 and for the column-sharded weight, write down the layout of y = x @ w.T, the collectives that each framework needs, and the bytes each collective moves, from the shapes in the script (x is 16 × 4096 and w is 8192 × 4096, in FP32) and the collective costs of Chapter 7.
+
+**Measure:** Record the output placement and the collective counts that `CommDebugMode` reports for the multiplication and for `full_tensor()`, and the collectives that the script finds in the program XLA compiled. Save the full text of `f.lower(...).compile().as_text()` for the column-sharded case.
+
+**Check:** For the row-sharded weight, both frameworks should reproduce the chapter's result: no collective in the multiplication and one all-gather in `full_tensor()`. For the column-sharded weight, the contraction runs over the sharded dimension, so each device holds a partial sum of every output element, and a reduction across devices is needed before y is complete. Compare the collective that each framework chose: DTensor applies a fixed rule for each operator, and XLA's partitioner decides for the whole program, which the compiled text shows, for example as an all-reduce or a reduce-scatter.
+
+### Exercise 11.4: ONNX export
+
+**Goal:** Export a case-study generator to ONNX, check where ONNX Runtime places its operators, and time the two runtimes on the same work (*Exchange formats: ONNX and StableHLO*, Code 11.4, *Step 3: Check operator coverage and fallbacks*).
+
+**What to run:** `modal run chapter11/onnx/export_and_run.py`, which exports Gemma-2B-IT in FP16 on an L4 (24 GB), times a 512-token forward pass in PyTorch and in ONNX Runtime with the CUDA execution provider (three warm-up calls and ten timed calls each), lists the nodes placed on the CPU, and saves logits from both runtimes when the FP32 reference of Exercise 11.6 exists. `chapter11/h100/modal_ch11_fixups.py` repeats the timing on an H100 with the outputs copied to the host and with the outputs left on the GPU through ONNX Runtime's IO binding.
+
+**Predict first:** Compute the bytes of the logits of one forward pass, batch × sequence length × vocabulary size × 2 bytes in FP16, with Gemma-2B's vocabulary of 256,000 tokens, and the time to copy them to the host at the PCIe bandwidth of your GPU. Predict the time of `sess.run`, which returns NumPy arrays, as the PyTorch time with the logits left on the GPU plus that copy.
+
+**Measure:** Record the prefill time of PyTorch and of ONNX Runtime, the export time, and the number and names of the nodes placed on the CPU. From the IO-binding run, record the four timings with the outputs on the host and on the GPU. Compare the saved logits of the two runtimes with `python parity/compare_logits.py onnx/out/l4_torch_fp16.npy onnx/out/l4_ort_fp16.npy --key onnx_vs_torch --out onnx_parity.json`, run from `chapter11/`.
+
+**Check:** Compare like with like: PyTorch with the logits on the GPU against ONNX Runtime with IO binding, and PyTorch with a copy to the host against `sess.run`. In the case study the first comparison fell within the spread of the PyTorch runs, and the copy to the host explained the first timing. A nonzero count of CPU nodes is a Step 3 finding: list the operators and check whether the CUDA execution provider of your ONNX Runtime version supports them. Top-1 agreement below 100% between the two runtimes in the same precision points to an operator whose ONNX translation computes differently, which a layer-level comparison (Step 2) localizes.
+
+### Exercise 11.5: Batch invariance
+
+**Goal:** Reproduce the effect of other traffic on a temperature-0 completion, and measure the throughput cost of vLLM's batch-invariant mode (*Determinism constraints*, *Measuring nondeterminism on the case-study model*, Table 11.4, Principle #44).
+
+**What to run:** `chapter11/colab/determinism_colab.py` with `chapter11/common.py` in the same directory, in a vLLM 0.33.0 environment: `python determinism_colab.py default`, then `python determinism_colab.py invariant`, which sets `VLLM_BATCH_INVARIANT=1`. `CH11_CONC` sets the concurrencies (default 1, 16 and 64), `CH11_PROBES` the number of probe requests (default 100) and `CH11_MODEL` the model (default Llama-3.1-8B-Instruct). vLLM supports the mode on GPUs of compute capability 8.0 and later, which excludes the T4; an L4 with `CH11_MODEL=google/gemma-2b-it` is a Colab option, and an A100 or H100 runs the chapter's Llama-3.1-8B configuration. `chapter11/determinism/run_determinism.py` is a Modal version for an H100, with concurrencies 1, 8, 32 and 64 and 200 probes.
+
+**Predict first:** For each concurrency and mode, write down the number of distinct completions you expect, and the throughput ratio of the two modes, from the prediction in *Measuring nondeterminism on the case-study model* and from whether vLLM lists its tuned path for your GPU generation.
+
+**Measure:** Record the distinct completions, the share of the most common completion, the first divergent token position and the output tokens per second for each cell, with both modes in the same session. Run each cell a second time to see whether the number of distinct completions changes between runs.
+
+**Check:** Compare with Table 11.4. One completion at a concurrency of 1 in the default mode, and one completion at every concurrency in batch-invariant mode, confirm the mechanism. Several completions in batch-invariant mode point to a component that the mode does not cover in your configuration: check the vLLM documentation for the version you run. A divergence at a concurrency of 1 points to a source of order changes other than the batch, such as the atomic operations listed in *Determinism constraints*.
+
+### Exercise 11.6: Parity checks
+
+**Goal:** Check numerical agreement at the operator level and at the model level, with tolerances set by the number format (*Step 2: Establish numerical parity*, Table 11.5, Code 11.5, Principle #46).
+
+**What to run:** At the operator level, on any CUDA GPU, the sketch below; the T4 has no BF16 matrix multiplication, so it uses FP16 with the FP16 row of Table 11.5.
+
+```python
+import torch
+bf16 = torch.cuda.get_device_capability()[0] >= 8
+dt, rtol = (torch.bfloat16, 1.6e-2) if bf16 else (torch.float16, 1e-3)
+for k in (256, 1024, 4096, 16384):
+    a = torch.randn(64, k, device="cuda"); b = torch.randn(k, 64, device="cuda")
+    ref = a.double() @ b.double()
+    out = (a.to(dt) @ b.to(dt)).double()
+    err = ((out - ref).abs().max() / ref.abs().max()).item()
+    within = ((out - ref).abs() <= 1e-5 + rtol * ref.abs()).float().mean().item()
+    print(k, err, within)    # within: share of elements that pass assert_close's test
+```
+
+At the model level, copy `common.py`, `parity/cpu_reference.py`, `parity/compare_logits.py` and `colab/gpu_reference_v3.py` from `chapter11/` into one working directory, as the Colab notebooks do. Run `python cpu_reference.py` on a CPU, which writes the FP32 reference to `ref/` (about an hour for the 22 prompts, per the script); then `python gpu_reference_v3.py torch` on the GPU, which finds `ref/` and saves the GPU logits to `out/`; then `python compare_logits.py ref/ref_cpu_fp32.npy out/<gpu>_gemma2b_<mode>.npy --key <name> --out parity.json` for each mode.
+
+**Predict first:** For each reduction length k, write down the expected relative error from the unit roundoff of the format in Table 11.5, growing roughly with √k, and predict the k at which the default tolerance of `torch.testing.assert_close` stops passing for most elements. At the model level, write down the top-1 agreement and the mean KL divergence you expect for eager and compiled 16-bit runs, from the predictions in the case study and Table 11.11.
+
+**Measure:** Record the relative error and the share within tolerance at each k. At the model level, record `kl_mean`, `kl_p99`, `top1_agreement` and `max_rel_logit_err` for each mode, with the environment record of both the reference and the candidate.
+
+**Check:** Compare the model-level values with Table 11.11. One mismatched position changes top-1 agreement by 100 ÷ (prompts × 32) points, so agreement values that differ by one or two mismatches are not separated by this sample. A value far outside the table points first to the environment record, the weight format and the precision settings, as in *What the port uncovered*; a remaining difference calls for the layer-level comparison of Step 2, with hooks that save the output of every decoder layer.
 
 ## References
 

@@ -224,8 +224,11 @@ values are in `ch10_results.json`.
 
 The print chapter refers to the material below.
 
-- [`online_resources.md`](online_resources.md): the knowledge check answers and the full reference list of the chapter,
+- [`online_resources.md`](online_resources.md): the knowledge check answers, the hands-on exercises and the full reference list of the chapter,
   numbered as in the text. The answers are also in [`knowledge_check_solutions.md`](knowledge_check_solutions.md).
+- The capacity ablation of 28 November 2026 (Chapter 8 against Chapter 10 prompts, prefix caching off and on, one
+  H100): [`results/capacity_ablation_h100_2026-11-28.json`](results/capacity_ablation_h100_2026-11-28.json), driver
+  [`capacity_ablation.py`](capacity_ablation.py).
 - The list of the book's 51 Performance Engineering Principles, with the chapter that states each one:
   [`docs/principles.md`](../docs/principles.md).
 

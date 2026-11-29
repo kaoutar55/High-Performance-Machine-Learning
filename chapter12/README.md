@@ -4,7 +4,7 @@
 chapter build reads. E9 (cost per task by GPU) ran the final configuration on an L40S and an A100 on Modal; the
 optional llm-d run on Kubernetes (`k8s/`) was not run.
 
-Companion code for Chapter 12: the mature multimodal, agentic RAG system. The case study serves Qwen3-VL-8B-Instruct
+Companion code for Chapter 12: the multimodal, agentic RAG system. The case study serves Qwen3-VL-8B-Instruct
 with vLLM 0.33.0 behind an agent that retrieves from a BGE-M3 + FAISS text index and a ColQwen3 page-image index over
 the ViDoRe V3 corpora (computer science, finance and HR). A cumulative ladder of experiments (E0 to E7) adds one
 serving optimization at a time on H100 GPUs and measures goodput, latency, accuracy and GPU-seconds per completed task.
@@ -148,6 +148,10 @@ The print chapter refers to the material below. Reference numbers are those of t
   numbered as in the text. The answers are also in [`knowledge_check_solutions.md`](knowledge_check_solutions.md).
 - The list of the book's 51 Performance Engineering Principles, with the chapter that states each one:
   [`docs/principles.md`](../docs/principles.md).
+- The follow-up run of 28 November 2026 (accuracy on the 842 unique questions for E0, E0s and E7, and the E0s
+  goodput): [`results/review_followup_2026-11-28/`](results/review_followup_2026-11-28/), with the values in
+  [`summary.json`](results/review_followup_2026-11-28/summary.json) and the per-question verdicts in the `*_unique_verdicts.jsonl` files
+  (driver: [`unique_eval.py`](unique_eval.py)).
 - Full scale-out and GPU-choice results: [Scale-out and routing (E8)](#scale-out-and-routing-e8-e7-configuration-one-repeat)
   and [Choosing the GPU (E9)](#choosing-the-gpu-e9-e7-configuration) above.
 - Running the routing comparison on Kubernetes with llm-d 1.0 and four vLLM pods: [`k8s/`](k8s/README.md). llm-d

@@ -14,7 +14,7 @@ Lab notebook for Chapter 2. You run the full performance-engineering methodology
 4. A Chrome trace you can open at https://ui.perfetto.dev.
 5. NVTX-annotated code that produces a trace readable in Perfetto or Nsight Systems.
 6. A Roofline analysis with measured arithmetic intensity.
-7. A regression test that fails if decode latency regresses by more than 15%.
+7. A regression test that fails if the median decode time rises more than 10% above a three-run baseline, and reports NOISY when the baseline's spread exceeds 5%.
 
 ## Versions
 
@@ -33,3 +33,6 @@ The print chapter refers to the material below.
   [`chapter02_lab.ipynb`](chapter02_lab.ipynb).
 - The list of the book's 51 Performance Engineering Principles, with the chapter that states each one:
   [`docs/principles.md`](../docs/principles.md).
+- The prompt-builder comparison and the same-container re-time of 28 November 2026:
+  [`case_study/results/review_followup_2026-11-28.json`](../case_study/results/review_followup_2026-11-28.json)
+  (driver: [`case_study/modal_review_followup.py`](../case_study/modal_review_followup.py)).
