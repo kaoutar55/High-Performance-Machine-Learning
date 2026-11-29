@@ -87,9 +87,31 @@ def _generator():
     return tok, model
 
 
-def _prompt(tok, batch=1):
-    text = ("Context:\n" + "\n\n".join(_wikitext()[:40]) + "\n\nQuestion: What is described above?\nAnswer:")
-    ids = tok(text, return_tensors="pt", truncation=True, max_length=cfg.PROMPT_TOKENS)
+# --legacy-prompt (or HPML_LEGACY_PROMPT=1) restores the original prompt: the whole "Context ... Question ... Answer:"
+# string tokenized with truncation=True, which cuts from the right and drops the question and the "Answer:" cue.
+LEGACY_PROMPT = os.environ.get("HPML_LEGACY_PROMPT") == "1"
+
+
+def _budgeted_ids(tok, context, question, max_len):
+    """Prompt token ids with the context truncated first: "Context:\n" (with BOS), then as much of the context as
+    fits, then "\n\nQuestion: {question}\nAnswer:". The question and the answer cue always end the prompt, and the
+    prompt is exactly max_len tokens whenever the context is longer than its budget."""
+    head = tok("Context:\n", add_special_tokens=True)["input_ids"]
+    tail = tok(f"\n\nQuestion: {question}\nAnswer:", add_special_tokens=False)["input_ids"]
+    body = tok(context, add_special_tokens=False)["input_ids"][:max(0, max_len - len(head) - len(tail))]
+    return head + body + tail
+
+
+def _prompt(tok, batch=1, legacy=None):
+    legacy = LEGACY_PROMPT if legacy is None else legacy
+    import torch
+    context, question = "\n\n".join(_wikitext()[:40]), "What is described above?"
+    if legacy:
+        text = "Context:\n" + context + f"\n\nQuestion: {question}\nAnswer:"
+        ids = tok(text, return_tensors="pt", truncation=True, max_length=cfg.PROMPT_TOKENS)
+    else:
+        x = torch.tensor([_budgeted_ids(tok, context, question, cfg.PROMPT_TOKENS)])
+        ids = {"input_ids": x, "attention_mask": torch.ones_like(x)}
     return {k: v.repeat(batch, 1).cuda() for k, v in ids.items()}
 
 
@@ -295,6 +317,9 @@ if __name__ == "__main__":
     # step still leaves the earlier numbers on disk.
     import json
 
+    if "--legacy-prompt" in sys.argv:
+        sys.argv.remove("--legacy-prompt")
+        LEGACY_PROMPT = True
     name, out_path = sys.argv[1], sys.argv[2]
     fn = EXPERIMENTS[name]
     if name in DECODE_EXPERIMENTS:
