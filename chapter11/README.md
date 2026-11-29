@@ -52,7 +52,7 @@ The GPU and TPU rows are medians of three repeats within one session, and decode
 on the GPUs. Between sessions and setups, the eager and `torch.compile` rows varied much more, because at batch size 1
 they are limited by CPU-side overhead. With the same script, Gemma-2B eager on the H100 took 11.3 and 18.7 ms per
 output token in two Modal sessions on different hosts, and 11.5 ms on a GPU cluster node with a known CPU; Chapter 8
-reports 16.5 ms on the A100 for the FP16 model with 20 output tokens, against 25.2 ms in Table 11.8. The vLLM rows
+reports 16.2 ms on the A100 for the FP16 model with 20 output tokens, against 25.2 ms in Table 11.8. The vLLM rows
 agreed with Chapter 8 within 2% for Gemma-2B and 5% for Llama-3.1-8B. Expect the eager and compiled rows to differ
 from the book by up to a factor of two and the vLLM rows by a few percent; compare the ordering of the stacks
 and the ratio of each value to the bandwidth bound.

@@ -187,7 +187,7 @@ outputs, needs twenty times more decode than prefill); Principle #48.
 
 ## References
 
-The 72 references cited in Chapter 12, numbered as in the text.
+The 72 references for Chapter 12, numbered as in the text; [72] is listed here only.
 
 **[1]** vLLM Project, "v0.33.0" release notes, 1 November 2026. <https://github.com/vllm-project/vllm/releases/tag/v0.33.0>
 

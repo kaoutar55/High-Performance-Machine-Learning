@@ -58,7 +58,7 @@ October and November 2026:
 
 | Quantity | How much it moved between setups | Why |
 |---|---|---|
-| Eager and `torch.compile` time per output token at batch size 1 (Table 8.5) | Up to about 2x. Gemma-2B eager on an A100 80GB: 16.5 ms (FP16, 20 output tokens, Modal) and 25.2 ms (BF16, 128 output tokens, Colab Pro, Chapter 11). On an H100: 11.3 and 18.7 ms in two Modal sessions with the same script | Limited by CPU-side overhead: host CPU, PyTorch and transformers versions, data type and timing harness all change it |
+| Eager and `torch.compile` time per output token at batch size 1 (Table 8.5) | Up to about 2x. Gemma-2B eager on an A100 80GB: 16.2 ms (FP16, 20 output tokens, Modal) and 25.2 ms (BF16, 128 output tokens, Colab Pro, Chapter 11). On an H100: 11.3 and 18.7 ms in two Modal sessions with the same script | Limited by CPU-side overhead: host CPU, PyTorch and transformers versions, data type and timing harness all change it |
 | vLLM time per output token at low load | Within 2% (Gemma-2B) and 5% (Llama-3.1-8B) between Chapters 8 and 11 | Close to the weight-read floor, so set mainly by memory bandwidth |
 | Capacity and goodput under load | Depends on the GPU's power limit and clock under sustained load | The A100 ran at 1,245 to 1,320 MHz instead of 1,410 MHz during the load sweeps |
 

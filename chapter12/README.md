@@ -120,7 +120,7 @@ free at vLLM start-up, 37.9 GiB requested), so the L40S row uses 0.70. L40S and 
 | Test | Result |
 |---|---|
 | R1: run-to-run variation | coefficient of variation of p50 task time over 3 repeats: 1.5% |
-| R1: vLLM 0.32.0 to 0.33.0, E7 at 4 tasks/s | PASS (p50 3.00 vs 2.99 s, p95 6.00 vs 5.79 s, accuracy 42.7 vs 41.6%) |
+| R1: vLLM 0.32.0 to 0.33.0, E7 at 4 tasks/s | PASS (p50 3.01 vs 2.99 s, p95 6.00 vs 5.79 s, accuracy 42.7 vs 41.6%) |
 | R1: Chapter 8 benchmark (Llama-3.1-8B), 0.32.0 to 0.33.0 | goodput within 0.2% at every rate from 1 to 48 req/s |
 | R2: `VLLM_BATCH_INVARIANT=1` on E7 | goodput change 0% (4 tasks/s in both); p50 at goodput +14%; identical answers across load 18.8% (17.9% without) |
 
