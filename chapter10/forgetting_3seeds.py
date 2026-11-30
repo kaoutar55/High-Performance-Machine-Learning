@@ -2,19 +2,22 @@
 
 For each configuration and seed, paired differences from the base model (percentage points, paired standard error) on:
     HotpotQA exact match (1,000), GSM8K 8-shot CoT on all 1,319 questions, scored per filter (strict-match and
-    flexible-extract separately; the published table pooled the two filters' rows), IFEval prompt-level strict (541),
+    flexible-extract separately; the seed-0 tables pool the two filters' rows), IFEval prompt-level strict (541),
     ARC-Challenge 0-shot (500); abstention F1 and KL divergence from the base model (collect_results.kl_top20) as values.
 Per configuration: mean and standard deviation over seeds of the per-seed differences, and the mean per-seed paired SE.
 The forgetting average here is the mean of the GSM8K (flexible), IFEval and ARC-C differences (MMLU was measured for
 seed 0 only and is reported separately).
 
-    python forgetting_3seeds.py --published RESULTS --group3 RESULTS/group3_2026-11-29 --out forgetting_3seeds.json
+    python forgetting_3seeds.py --seed0-results RESULTS --new-seeds NEW_SEED_RESULTS --out forgetting_3seeds.json
+
+--seed0-results is the results folder of the seed-0 runs (results/); --new-seeds holds one folder per run of the
+additional seeds and is searched first. The older option names --published and --group3 are accepted.
 """
 import argparse, glob, json, math, os, statistics as st, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-CONFIGS = {  # name -> (model, [run per seed], group3 folders searched before the published results)
+CONFIGS = {  # name -> (model, [run per seed], new-seed folders searched before the seed-0 results)
     "Llama-3.1-8B|LoRA r=16": ("llama-3.1-8b", [f"llama-3.1-8b-lora-r16-s{s}-H100" for s in range(3)]),
     "Llama-3.1-8B|LoRA r=16 + 10% general": ("llama-3.1-8b", [f"llama-3.1-8b-lora-r16-mix-s{s}-H100" for s in range(3)]),
     "Llama-3.1-8B|QLoRA r=16": ("llama-3.1-8b", [f"llama-3.1-8b-qlora-r16-s{s}-H100" for s in range(3)]),
@@ -155,6 +158,8 @@ def main(published, group3, out):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--published", required=True); ap.add_argument("--group3", required=True); ap.add_argument("--out", required=True)
+    ap.add_argument("--seed0-results", "--published", dest="published", required=True)
+    ap.add_argument("--new-seeds", "--group3", dest="group3", required=True)
+    ap.add_argument("--out", required=True)
     a = ap.parse_args()
     main(a.published, a.group3, a.out)

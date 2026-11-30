@@ -1,4 +1,4 @@
-"""Chapter 9: the published quality evaluation (modal_quant.py reference() and quality()) for the Gemma-2B 2:4 re-run,
+"""Chapter 9: the published quality evaluation (modal_quant.py reference() and quality()) for the Gemma-2B 2:4 checkpoints,
 on one GPU outside Modal, with the dtype as a parameter.
 
 kl_rows, topk_from, score_ids, answer_scores, paired, _norm and gold_answers are read from modal_quant.py's source and
@@ -20,7 +20,7 @@ import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from gemma24_rerun import env_block, eval_prompts  # noqa: E402
+from gemma24_checkpoints import env_block, eval_prompts  # noqa: E402
 
 WANT = {"kl_rows", "topk_from", "score_ids", "answer_scores", "paired", "_norm", "gold_answers"}
 

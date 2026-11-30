@@ -2,7 +2,7 @@
 128-prompt slices of the Chapter 8 RAG prompts, then the same KL / top-1 and wikitext evaluation for both.
 
 The recipe is quantize.py's w4a16_awq_rag (AWQModifier + W4A16_ASYM, lm_head ignored), read from quantize.py through
-gemma24_rerun.load_quantize_funcs; only the calibration rows change: the published checkpoint used rows 0-511; here
+gemma24_checkpoints.load_quantize_funcs; only the calibration rows change: the published checkpoint used rows 0-511; here
 slice A = rows 0-127 and slice B = rows 512-639 (rows 800-999 are the evaluation prompts and are never used).
 
     python awq_calib_slice.py build --prompts prompts_single.jsonl --start 0 --n 128 --out ckpt_a     # builder env
@@ -20,7 +20,7 @@ def build(prompts, start, n, out_dir):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from llmcompressor import oneshot
-    from gemma24_rerun import env_block, load_quantize_funcs
+    from gemma24_checkpoints import env_block, load_quantize_funcs
     rows = open(prompts).read().splitlines()
     assert start + n <= 800, "calibration rows must not reach the evaluation rows 800-999"
     sliced = f"/tmp/{os.environ.get('USER', 'u')}_awq_calib_{start}_{n}_{os.getpid()}.jsonl"
@@ -46,7 +46,7 @@ def evaluate(src, ref_dir, prompts, out, label):
     from vllm import SamplingParams
     from vllm.inputs import TokensPrompt
     from gemma24_eval import free, make_llm, mq
-    from gemma24_rerun import env_block, eval_prompts
+    from gemma24_checkpoints import env_block, eval_prompts
     f = mq()
     t0 = time.time()
     res = {"label": label, "src": os.path.basename(src.rstrip("/")), "env": env_block()}

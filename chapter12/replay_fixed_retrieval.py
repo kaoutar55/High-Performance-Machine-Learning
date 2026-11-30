@@ -19,12 +19,12 @@ Runs (each question once per run, in one fixed shuffled order):
 Agreement = share of questions whose answer strings are identical in two runs (the chapter's measure for repeated runs),
 with Wilson 95% intervals. Run from chapter12/ with VLM_URL and RETRIEVAL_URL set:
 
-    python replay_fixed_retrieval.py --exp E7 --questions 100 --out results/group1_2026-11-29/replay
+    python replay_fixed_retrieval.py --exp E7 --questions 100 --out results/fixed_retrieval_replay_2026-11-29
 
 With --record-from, the replays reuse an earlier run's record and questions (no record run, no service calls) and log
 every model call (content and tool calls) per task, for the batch-invariance study:
 
-    python replay_fixed_retrieval.py --exp E7 --record-from results/group1_2026-11-29/replay \
+    python replay_fixed_retrieval.py --exp E7 --record-from results/fixed_retrieval_replay_2026-11-29 \
         --plan bi_a:0.5,bi_b:0.5,biseq_a:0,biseq_b:0 --session batch_invariant --out results/batch_invariance_replay_2026-11-29
 """
 import argparse

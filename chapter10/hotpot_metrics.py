@@ -8,7 +8,7 @@ predictions (results/eval/<run>-hotpot.json, 1,000 items in eval.jsonl order). N
 Differences from the base model are paired over the same items, in percentage points with standard errors, as
 collect_results.py computes them for exact match.
 
-    python hotpot_metrics.py --eval-dir results/eval --data DATA/eval.jsonl --out results/group2_2026-11-29/hotpot_metrics.json
+    python hotpot_metrics.py --eval-dir results/eval --data DATA/eval.jsonl --out results/hotpot_answer_metrics_2026-11-29.json
 """
 import argparse, json, math, os, sys
 

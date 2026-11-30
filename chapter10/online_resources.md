@@ -2,7 +2,7 @@
 
 Efficient Model Adaptation and Maintenance
 
-This document collects the online resources that the print chapter refers to: the answers to the knowledge check, the hands-on exercises and the references cited in the chapter, numbered as in the text. The tables and notes moved out of the print chapter are in the [chapter README](README.md#online-resources).
+This document collects the online resources that the print chapter refers to: the answers to the knowledge check, the hands-on exercises and the references cited in the chapter, numbered as in the text. It also holds the tables that the print chapter refers to online. The measured results of the case study are in the [chapter README](README.md#reference-results).
 
 ## Knowledge check answers
 
@@ -223,7 +223,7 @@ def gate(r, min_gain, max_drop, max_kl, max_tpot_ratio):
 
 ## Forgetting results over three training seeds
 
-Table 10.17 gives the means and standard deviations over three training seeds behind Table 10.11, with both GSM8K filters. The new seeds and the GSM8K evaluations ran on H100 80GB GPUs of a GPU cluster node on 29 November 2026 (Llama-3.1-8B full fine-tuning on two GPUs with FSDP), with PyTorch 2.14.0, transformers 5.23, PEFT 0.21.2 and TRL 1.17.1 for training, and vLLM 0.33.0 with lm-evaluation-harness 0.4.13 for evaluation. On all 1,319 GSM8K test problems the base models scored 80.3% (strict match) and 84.5% (flexible extract) for Llama-3.1-8B-Instruct, and 7.0% and 10.7% for Gemma-2B-IT. The three-task average is the mean change on GSM8K with flexible extract, IFEval and ARC-C. Seed 0 of Llama-3.1-8B full fine-tuning was retrained for this table, and MMLU, run for seed 0 only, is in Table 10.11. Data: [`results/forgetting_3seeds_2026-11-29/forgetting_3seeds.json`](results/forgetting_3seeds_2026-11-29/forgetting_3seeds.json).
+Table 10.17 gives the means and standard deviations over three training seeds behind Table 10.11, with both GSM8K filters. The new seeds and the GSM8K evaluations ran on H100 80GB GPUs of a GPU cluster node on 29 November 2026 (Llama-3.1-8B full fine-tuning on two GPUs with FSDP), with PyTorch 2.14.0, transformers 5.23, PEFT 0.21.2 and TRL 1.17.1 for training, and vLLM 0.33.0 with lm-evaluation-harness 0.4.13 for evaluation. On all 1,319 GSM8K test problems the base models scored 80.3% (strict match) and 84.5% (flexible extract) for Llama-3.1-8B-Instruct, and 7.0% and 10.7% for Gemma-2B-IT. The three-task average is the mean change on GSM8K with flexible extract, IFEval and ARC-C. Seed 0 of Llama-3.1-8B full fine-tuning in this table is a separate training run with the same recipe, and MMLU, run for seed 0 only, is in Table 10.11. Data: [`results/forgetting_3seeds_2026-11-29/forgetting_3seeds.json`](results/forgetting_3seeds_2026-11-29/forgetting_3seeds.json).
 
 **Table 10.17:** Change from the base model in percentage points as mean (standard deviation) over three training seeds, and KL divergence from the base model in nats per token.
 
@@ -236,6 +236,55 @@ Table 10.17 gives the means and standard deviations over three training seeds be
 | Gemma-2B | LoRA r=16 | +52.5 (0.2) | +13.5 (2.1) | -1.7 (1.4) | -3.4 (1.6) | -4.7 (0.6) | -2.5 (1.6) | -3.5 (0.9) | 0.912 (0.007) |
 | Gemma-2B | QLoRA r=16 | +50.8 (0.9) | +19.2 (4.0) | -0.9 (1.6) | -2.6 (1.8) | -4.7 (0.2) | -0.8 (1.2) | -2.7 (0.8) | 0.863 (0.007) |
 | Gemma-2B | Full FT | +53.8 (1.3) | +22.2 (0.5) | -0.4 (0.7) | -1.9 (0.6) | -3.2 (1.7) | +1.3 (0.2) | -1.3 (0.8) | 0.927 (0.009) |
+
+## Rank sweep on Gemma-2B
+
+Change in HotpotQA exact match and in the forgetting-suite average, in points, with the original α / r scaling and
+with rsLoRA (α = 2r), learning rate 2e-4. Data: `results/ch10_results.json` (key `rank`).
+
+| Rank | α / r: HotpotQA | α / r: forgetting | rsLoRA: HotpotQA | rsLoRA: forgetting | Adapter size (MB) |
+|---|---|---|---|---|---|
+| 4 | +50.3 ± 1.6 | −3.8 ± 1.0 | +51.8 ± 1.6 | −3.3 ± 1.0 | 10 |
+| 16 | +52.6 ± 1.6 | −2.5 ± 1.0 | +52.0 ± 1.6 | −4.4 ± 1.0 | 39 |
+| 64 | +54.3 ± 1.6 | −3.6 ± 1.1 | +45.6 ± 1.6 | −9.9 ± 1.1 | 157 |
+| 256 | +54.9 ± 1.6 | −5.6 ± 1.0 | −0.1 ± 0.1 | −10.5 ± 1.2 | 627 |
+
+With α / r, exact match rises with the rank and forgetting grows from rank 16 upward. rsLoRA multiplies the update by
+α / √r, which at rank 256 is 16 times the α / r value; at the same learning rate the run at rank 256 did not train.
+rsLoRA at high rank needs its own learning-rate sweep.
+
+## Singular values of the weight update
+
+![Singular values of the weight change of one MLP projection of Gemma-2B](online/lora_update_spectrum.png)
+
+Singular values of the weight change ΔW of one MLP projection of Gemma-2B after full fine-tuning and after LoRA at
+ranks 16 and 256, normalized to the largest. The LoRA updates have exactly r non-zero singular values: the 17th
+singular value of the rank-16 update is 0.4% of the largest. The full fine-tuning update decays slowly, and its 512th
+singular value is 34% of the largest. Script: `svd_spectrum.py`; data: `results/spectrum.json`.
+
+## Variants of LoRA
+
+Reported results are from the original papers, under their conditions. Reference numbers are those of the chapter.
+
+| Method | What changes | Training memory | Reported result | How to enable |
+|---|---|---|---|---|
+| rsLoRA [16] | Scaling α/√r | Same as LoRA | Stable training at high rank | `use_rslora=True` |
+| DoRA [21] | Separate magnitude vector; LoRA updates the direction | Slightly higher | Higher accuracy than LoRA at equal rank on commonsense tasks; merge for inference | `use_dora=True` |
+| LoRA+ [22] | Larger learning rate for B than for A | Same as LoRA | Up to 2× faster convergence | `create_loraplus_optimizer` |
+| PiSSA [23] | Initializes A and B from the top singular vectors of W₀ | Same as LoRA | Mistral-7B GSM8K 72.9 vs 67.7 with LoRA | `init_lora_weights="pissa"` |
+| VeRA [24] | Shared frozen random A and B; trains scaling vectors | Far fewer trainable parameters | Comparable accuracy with 10× or more fewer parameters | `VeraConfig` |
+| LoRA-FA [25] | Freezes A | Lower activation memory | LLaMA-7B memory 56 → 27.5 GB | `create_lorafa_optimizer` |
+| GaLore [26] | Full-rank weights; low-rank projection of gradients | Optimizer states up to 65.5% smaller | 7B pre-training on a 24 GB GPU | Trainer `optim="galore_adamw"` |
+
+## Structured pruning of transformer language models
+
+| Method | Unit removed | Recovery training | Result |
+|---|---|---|---|
+| Michel et al. [45] | Attention heads | None | 40% of BERT's heads with no noticeable loss on MNLI |
+| ShortGPT [46] | Layers, by input-output similarity | None | 10 of 40 layers of Llama-2-13B, about 92% of benchmark performance kept |
+| Gromov et al. [47] | Contiguous deep layers | Short QLoRA fine-tune, one GPU | Up to half of the layers of large Llama-2 models with little MMLU loss |
+| Sheared-LLaMA [48] | Layers, heads, width | 50B tokens | Llama-2-7B to 1.3B and 2.7B, about 3% of the compute of training from scratch |
+| Minitron [49], [51] | Width or depth | 94B tokens, distillation | Llama-3.1-8B to 4B: MMLU 60.5 (width) or 58.7 (depth) vs 65.3; about 1.8× and 2.7× faster in TensorRT-LLM |
 
 ## References
 

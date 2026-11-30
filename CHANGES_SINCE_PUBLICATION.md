@@ -3,7 +3,7 @@
 PyTorch, Triton, Hugging Face libraries and GPUs keep changing after a book goes to print. This page
 records behaviour that differs from what an edition describes, or that a reader will meet when running
 the code on a newer stack. Each entry says what changed, which versions show it, what it means for the
-book's text, and what to do.
+book's text, and what to do. Changes made while the book was written are in [`CHANGES.md`](CHANGES.md).
 
 The principles the book teaches are checked automatically on every run of the case study
 (`case_study/principles.py`) and once a month by the drift check (`tools/drift_check/`). A drift-check
@@ -45,8 +45,7 @@ failure is the usual reason for a new entry here.
 - Versions: Triton 3.3 and later
 - What changed: Triton requires compute capability 8.0 or newer. The T4 (7.5) is not supported.
 - What to do: run the Chapter 6 notebook (`chapter06_companion_2p14.ipynb`, PyTorch 2.14.1 and Triton 3.8.0) on a GPU of
-  compute capability 8.0 or newer, such as an A100 or H100. The notebook is not tested on a T4, and the earlier
-  PyTorch 2.6 / Triton 3.2 notebook has been removed from the repository.
+  compute capability 8.0 or newer, such as an A100 or H100. The notebook is not tested on a T4.
 - Evidence: Triton README and the 3.3 release notes; `chapter06/README.md`
 
 ### SDPA chooses cuDNN attention on H100  (2026-10-23)

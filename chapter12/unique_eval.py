@@ -5,7 +5,7 @@ and mixes load levels. This runner sends each question once, `--concurrency` tas
 the same agent (or single_pass for mode single_pass) and writes one row per question in query order, in the same row
 format as loadgen_agent.py, so evaluate.py scores it unchanged.
 
-    VLM_URL=... RETRIEVAL_URL=... python unique_eval.py --exp E0s --concurrency 4 --out results/review_followup/E0s_unique.jsonl
+    VLM_URL=... RETRIEVAL_URL=... python unique_eval.py --exp E0s --concurrency 4 --out results/unique_question_accuracy/E0s_unique.jsonl
 """
 import argparse
 import json

@@ -1,13 +1,11 @@
 # Chapter 1 online resources
 
-Why Performance Matters in AI
+The Imperative of Performance in Modern AI
 
 This document collects material that supports the print chapter. The knowledge check answers and the list of
 principles are linked from the [chapter README](README.md#online-resources).
 
-## Additional measurements (November 2026)
-
-### Retrieval index scaling
+## Retrieval index scaling
 
 The case study searches a FAISS flat index over 2,000 passages, which takes under 1 ms per query. This measurement
 grows the corpus to 1 million BGE-M3 vectors (1,024 dimensions, FP32 in every index): the 2,000 lab passages, then

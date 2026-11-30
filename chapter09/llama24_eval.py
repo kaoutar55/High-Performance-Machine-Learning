@@ -1,4 +1,4 @@
-"""Chapter 9: the Table 9.11 evaluation for the Llama-3.1-8B-Instruct 2:4 SparseGPT re-run, on one GPU outside Modal.
+"""Chapter 9: the Table 9.11 evaluation for the Llama-3.1-8B-Instruct 2:4 SparseGPT checkpoint, on one GPU outside Modal.
 
 reference() and quality() follow gemma24_eval.py with the base model as a parameter; make_llm(), free() and the
 modal_quant.py helpers (kl_rows, topk_from, score_ids, answer_scores, paired, _norm, gold_answers) are reused from it.
@@ -20,7 +20,7 @@ import time
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from gemma24_eval import free, make_llm, mq  # noqa: E402
-from gemma24_rerun import env_block, eval_prompts  # noqa: E402
+from gemma24_checkpoints import env_block, eval_prompts  # noqa: E402
 
 # per-item mean -> the aggregate metric it must equal (the Table 9.11 metrics)
 CLAIMED = {"gsm8k_cot_llama": "exact_match,flexible-extract", "ifeval": "prompt_level_strict_acc,none",

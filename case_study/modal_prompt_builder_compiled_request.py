@@ -1,4 +1,4 @@
-"""Review follow-up (2026-11-28), Part A: legacy against fixed prompt, and the compiled pipeline against Table 2.9.
+"""Interleaved runs of the legacy and the context-first prompt builders, and the compiled pipeline against Table 2.9.
 
 The pipeline is the Chapter 2 lab's own code: the setup cells (corpus, BGE-M3, FAISS, Gemma-2B-IT FP16), the
 build_prompt_inputs/rag_answer cell and the eval-query cell are read from chapter02_lab.ipynb and executed here.
@@ -11,8 +11,8 @@ In one container per GPU:
       "Compiled forward + static cache, no CUDA graphs") inside the full request: encode, retrieve, prefill, decode.
       It runs after A2 because compiling model.forward changes the model.
 
-    modal run case_study/modal_review_followup.py                    # 2 x A100-80GB, H100, T4
-    modal run case_study/modal_review_followup.py --gpus T4 --a100-containers 0
+    modal run case_study/modal_prompt_builder_compiled_request.py                    # 2 x A100-80GB, H100, T4
+    modal run case_study/modal_prompt_builder_compiled_request.py --gpus T4 --a100-containers 0
 """
 import json
 import pathlib
@@ -22,7 +22,7 @@ import modal
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
-OUT = REPO.parent / "tools" / "modal_runs" / "review_followup"
+OUT = REPO.parent / "tools" / "modal_runs" / "prompt_builder_compiled_request"
 sys.path.insert(0, str(HERE))
 import experiment_config as cfg  # noqa: E402
 

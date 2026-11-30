@@ -2,7 +2,10 @@
 
 Optimizing with torch.compile and Kernel Fusion
 
-This document collects the hands-on exercises for Chapter 4. They expand the five exercises in Section 5 of the companion notebook [`chapter04_companion.ipynb`](chapter04_companion.ipynb). The knowledge check answers are in the chapter README, under [Knowledge check answers](README.md#knowledge-check-answers), with the version-specific notes that the print chapter refers to in [Online resources](README.md#online-resources). Section names refer to the chapter.
+This document collects the online resources that the print chapter refers to: the hands-on exercises, which expand
+the five exercises in Section 5 of [`chapter04_companion.ipynb`](chapter04_companion.ipynb), and version-specific
+notes on CUDA graphs. Check the notes against the PyTorch and transformers releases you run. The knowledge check
+answers are in [`knowledge_check_solutions.md`](knowledge_check_solutions.md). Section names refer to the chapter.
 
 ## Exercises
 
@@ -106,3 +109,33 @@ for s in ('static', 'default', 'marked'):
 **Measure:** Record the exception type, its message and the source line it names, with the PyTorch and transformers versions. For each model that raises, run `torch._dynamo.explain` and list all of its breaks.
 
 **Check:** `fullgraph=True` stops at the first break and `explain` lists all of them, so the first break reason from `explain` should name the line in the error. If a model that you expected to compile raises, the named line is in the library's source: find it in the installed transformers modeling file, match it to a row of Table 4.1, and write down the fix that the table gives or the region that you would compile separately.
+
+## CUDA graphs with a hand-compiled forward on PyTorch 2.14.1 and 2.15.0
+
+With `mode="reduce-overhead"`, which adds CUDA graphs, the hand-compiled forward of Gemma-2B-IT with a static KV cache
+crashed the process on all three GPUs with PyTorch 2.14.1 and transformers 5.20.2 (Modal, 23 October 2026), and on
+23 November 2026 with both PyTorch 2.14.1/transformers 5.20.2 and PyTorch 2.15.0/transformers 5.24.0 (Modal T4, Modal
+A100 80GB, H100 80GB on a GPU cluster node; 30 of 30 runs ended with a segmentation fault). The static cache in these
+transformers releases updates a length counter in place (`cumulative_length.add_`) inside the compiled region, and the
+crash trace points to that update.
+
+Workaround, measured on 23 November 2026: call the compiled forward only for the one-token decode steps and run the
+prefill in eager mode. On the A100 this decoded at 6.1 ms per token, against 5.9 ms for transformers' automatic
+compilation (pattern 2) in the same run; on the H100 3.57 to 3.68 ms (pattern 2: 3.49 to 3.55 ms); on the T4 23.7 ms
+(pattern 2: 23.5 to 23.8 ms). transformers' automatic compilation splits prefill and decode in the same way.
+
+With Inductor graph partitioning switched off (`graph_partition=False`), the run completes, but Inductor skips CUDA
+graphs for the whole forward because of mutated inputs (`cumulative_length.add_`, `keys.index_copy_`), so it runs at
+the speed of `mode="default"`.
+
+Results: [`results/reduce_overhead_static_cache_2026-11-23.json`](results/reduce_overhead_static_cache_2026-11-23.json);
+the crash traces are the `results/reduce_overhead_trace_*_2026-11-23.txt` files.
+
+## CUDA graph capture and torch.inference_mode
+
+The script [`scripts/reduce_overhead_static_cache.py`](scripts/reduce_overhead_static_cache.py) runs every variant
+inside `torch.inference_mode`. With PyTorch 2.14.1 and 2.15.0 (23 November 2026), transformers' automatic compilation
+(pattern 2), which captures the decode step in CUDA graphs, ran to completion under `torch.inference_mode` on the T4,
+A100 and H100 ([`results/reduce_overhead_static_cache_2026-11-23.json`](results/reduce_overhead_static_cache_2026-11-23.json)).
+If CUDA graph capture fails inside `torch.inference_mode` with another PyTorch release, `torch.no_grad` also disables
+gradient tracking and is the configuration to test next.

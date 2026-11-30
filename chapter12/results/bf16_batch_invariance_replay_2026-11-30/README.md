@@ -1,8 +1,8 @@
 # BF16 batch-invariance replay (2026-11-30)
 
-Follow-up to `../batch_invariance_replay_2026-11-29/` (FP8 Qwen3-VL-8B, 19% identical answers in default mode and 20% with
+Companion to `../batch_invariance_replay_2026-11-29/` (FP8 Qwen3-VL-8B, 19% identical answers in default mode and 20% with
 `VLLM_BATCH_INVARIANT=1` at 0.5 tasks/s). Same 100 questions and the same recorded search results
-(`replay_fixed_retrieval.py --exp E7 --record-from ../group1_2026-11-29/replay`), temperature 0, 20 warm-up tasks per server
+(`replay_fixed_retrieval.py --exp E7 --record-from ../fixed_retrieval_replay_2026-11-29`), temperature 0, 20 warm-up tasks per server
 session, two replays per arm at 0.5 tasks/s, agreement computed within each pair. One NVIDIA H100 80GB HBM3 (SXM),
 driver 590.48.01, vLLM 0.33.0, torch 2.14.0+cu130, transformers 5.20.2 (`env/pip_freeze*.txt`).
 
@@ -31,7 +31,7 @@ CUDA graphs FULL_AND_PIECEWISE; KV cache BF16 (`kv_cache_dtype=auto`). B1 and B2
 max_num_batched_tokens 8,192. B3: both off, max_num_batched_tokens 32,768, with the warning "This model does not officially
 support disabling chunked prefill".
 
-`failed_breakable_cudagraph/`: the first B2 attempt. `VLLM_BATCH_INVARIANT=1` auto-enables `VLLM_USE_BREAKABLE_CUDAGRAPH=1`
+`failed_breakable_cudagraph/`: B2 with the breakable CUDA graph runner on. `VLLM_BATCH_INVARIANT=1` auto-enables `VLLM_USE_BREAKABLE_CUDAGRAPH=1`
 in vLLM 0.33.0 for this model; the engine died on the first loaded step ("Input tensor addresses changed between capture and
 replay") and all 200 tasks failed. The FP8 run of 2026-11-29 had the breakable CUDA graph runner off, so B2 and B3 set
 `VLLM_USE_BREAKABLE_CUDAGRAPH=0`.

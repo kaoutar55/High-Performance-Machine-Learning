@@ -37,7 +37,7 @@ launch.
 
 **Note.** In the case study, transformers' automatic compilation used reduce-overhead for the decode step and ran;
 compiling `model.forward` by hand with it crashed with PyTorch 2.14.1 and 2.15.0 (see
-[README.md](README.md#cuda-graphs-with-a-hand-compiled-forward-failure-on-pytorch-2141-and-2150)). Principle #10
+[online_resources.md](online_resources.md#cuda-graphs-with-a-hand-compiled-forward-on-pytorch-2141-and-2150)). Principle #10
 still applies: start with the default mode, then try reduce-overhead where the work is launch-bound.
 
 ## Question 5

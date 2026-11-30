@@ -2,7 +2,7 @@
 
 The Mature ML System
 
-This document collects the online resources that the print chapter refers to: the answers to the final quiz and the references cited in the chapter, numbered as in the text. The tables and notes moved out of the print chapter are in the [chapter README](README.md#online-resources).
+This document collects the online resources that the print chapter refers to: the answers to the final quiz and the references cited in the chapter, numbered as in the text. It also holds the tables and notes that the print chapter refers to online. The measured results of the case study are in the [chapter README](README.md#reference-results).
 
 ## Final quiz answers
 
@@ -185,7 +185,7 @@ chunked prefill on shared GPUs is usually the better first step.
 **Explanation.** *Disaggregated prefill and decode*, Code 12.3 and Figure 12.4 (the reasoning workload, with long
 outputs, needs twenty times more decode than prefill); Principle #48.
 
-## Additional measurements (November 2026)
+## Energy and replay measurements (November 2026)
 
 ### Energy per output token
 
@@ -229,6 +229,109 @@ BF16 KV cache gave identical answers for 59% of the questions in default mode an
 and VLLM_USE_BREAKABLE_CUDAGRAPH=0, also with prefix caching and chunked prefill off, so the load-dependent differences
 of the FP8 configuration come from its FP8 linear layers or its FP8 KV cache
 ([`results/bf16_batch_invariance_replay_2026-11-30/`](results/bf16_batch_invariance_replay_2026-11-30/)).
+
+## Cluster serving frameworks (November 2026)
+
+Features change with each release, and all three projects release about monthly.
+
+| | llm-d 1.0 | NVIDIA Dynamo 1.6 | KServe 0.18 |
+|---|---|---|---|
+| Governance, license | CNCF Sandbox, Apache 2.0 | NVIDIA-led, Apache 2.0 | CNCF Incubating, Apache 2.0 |
+| Interface | Gateway API Inference Extension | Own frontend and CRDs; can plug into the Gateway API | `LLMInferenceService` CRD |
+| Routing | Filter, score, pick; precise prefix-cache scoring from KV events; latency predictor | KV-aware router; flow control | Through llm-d |
+| Prefill/decode pools | Yes | Yes, with planner | Through llm-d |
+| KV offload | CPU, SSD; peer-to-peer prefix sharing | GPU, CPU, SSD, object storage | Through llm-d |
+| Engines | vLLM, SGLang, TensorRT-LLM | vLLM, SGLang, TensorRT-LLM | vLLM and others |
+
+## Failure modes of a multi-replica LLM service
+
+| Failure | Effect without a mechanism | Mechanism | Cost |
+|---|---|---|---|
+| Replica crash | In-flight requests fail | Health checks; request migration; client retry | Recomputed prefill for migrated requests |
+| Overload | Queues grow and most requests miss their objectives | Admission control and load shedding (503 with Retry-After); priority bands | Rejected requests |
+| Router failure | Service unavailable | Redundant routers; hot standby | Extra router instances |
+| Cold start | Minutes before a new replica serves | Weights cached on local disk or CPU memory; sleep mode; weight streaming | Memory or storage |
+| Spot preemption | Replica lost with short notice | Migration to on-demand replicas; checkpointed state | Lower savings |
+| Upgrade | Capacity drops during rollout; regressions | Rolling or canary upgrades; regression gates | Duplicate capacity during rollout |
+
+## Architecture choices and their reported effect on inference cost
+
+As measured by the authors of each paper.
+
+| Design | Example | Reported effect |
+|---|---|---|
+| Multi-head latent attention + MoE | DeepSeek-V2 (236B total, 21B active) | 93.3% smaller KV cache and 5.76× higher maximum generation throughput than DeepSeek 67B [46] |
+| Local:global attention 5:1, 1,024-token window | Gemma 3 | KV memory overhead at 32K context reduced from about 60% to under 15% [43] |
+| Attention:Mamba 1:7 with MoE | Jamba | 4 GB KV cache at 256K context against 32 GB for Mixtral; 3× Mixtral's throughput at 128K [44] |
+| Hybrid Mamba-Transformer | Nemotron-H 8B and 56B | Up to 3× faster inference than similarly sized Transformers at similar accuracy [47] |
+| Blockwise NAS on a trained model | Nemotron-51B from Llama-3.1-70B | Up to 2.17× throughput on one H100 with about 98.4% of the parent's accuracy [48] |
+
+## GPU-seconds and cost per task for the case study
+
+The chapter reports GPU-seconds per task: GPUs / goodput, at full utilization. The cost per task at your own price is
+price per GPU-hour x GPUs / (goodput x utilization x 3,600), or GPU-seconds per task x price per GPU-hour / 3,600 at
+full utilization (`cost.py`).
+
+| Experiment | GPUs | Goodput (tasks/s) | GPU-seconds per task |
+|---|---|---|---|
+| E0, E1 | 2 x H100 | 1 | 2.0 |
+| E2 | 2 x H100 | 2 | 1.0 |
+| E3, E4 | 2 x H100 | 4 | 0.5 |
+| E5 | 2 x H100 | 8 | 0.25 |
+| E6 | 2 x H100 | at least 1 (tested to 1) | at most 2.0 |
+| E7 | 1 x H100 | 4 | 0.25 |
+| E9 L40S (Modal) | 1 | 1 | 1.0 |
+| E9 A100 80GB (Modal) | 1 | 1 | 1.0 |
+| E9 H100 (E7) | 1 | 4 | 0.25 |
+
+[`cost.py`](cost.py) prints 2.0 and 5.0 GPU-seconds per task for one GPU at 0.5 tasks/s, with utilization 1.0 and 0.4
+(a price of 1 per GPU-hour, times 3,600).
+
+## H100 price trend
+
+The median on-demand H100 price across 46 providers rose by about 32% between November 2025 and November 2026
+(GetDeploying, "GPU Price Trends", weekly median on-demand prices across providers, accessed 7 November 2026,
+https://getdeploying.com/gpu-price-trends).
+
+## Status of the OpenTelemetry GenAI semantic conventions
+
+As of November 2026 the OpenTelemetry semantic conventions for generative AI had Development status, so attribute
+names could still change between versions (OpenTelemetry, "Semantic Conventions for Generative AI Systems", accessed
+7 November 2026, https://opentelemetry.io/docs/specs/semconv/gen-ai/).
+
+## Serving-framework landscape notes (November 2026)
+
+- llm-d 1.0 was a CNCF Sandbox project (llm-d Project, "llm-d v1.0: State-of-the-Art Inference, Ready for Day 2",
+  October 2026, https://llm-d.ai/blog/llm-d-v1.0-state-of-the-art-inference-ready-for-day-2).
+- Hugging Face put its TGI server in maintenance mode and recommends vLLM and SGLang (Hugging Face, "Text Generation
+  Inference" documentation, accessed 25 October 2026, https://huggingface.co/docs/text-generation-inference/index).
+- Amazon reported that its Rufus assistant runs on vLLM across tens of thousands of Trainium chips (Amazon Web
+  Services, "How Amazon Scaled Rufus by Building Multi-Node Inference Using AWS Trainium Chips and vLLM", AWS Machine
+  Learning Blog, August 2025,
+  https://aws.amazon.com/blogs/machine-learning/how-amazon-scaled-rufus-by-building-multi-node-inference-using-aws-trainium-chips-and-vllm).
+- The feature comparison of llm-d, Dynamo and KServe above is dated November 2026.
+
+## Disaggregated prefill status in vLLM
+
+vLLM's documentation (vLLM 0.33.0, November 2026) marked disaggregated prefill as experimental and subject to change
+(vLLM Project, "Disaggregated Prefilling (experimental)", vLLM documentation v0.33.0, accessed 25 November 2026,
+https://docs.vllm.ai/en/v0.33.0/features/disagg_prefill/).
+
+## Batch invariance in vLLM 0.33.0
+
+vLLM provided batch invariance as a beta feature (`VLLM_BATCH_INVARIANT=1`) on NVIDIA GPUs of compute capability 8.0
+and newer and on recent AMD GPUs. With tensor parallelism it disabled some custom all-reduce implementations (vLLM
+Project, "Batch Invariance", vLLM documentation, accessed 7 November 2026,
+https://docs.vllm.ai/en/latest/features/batch_invariance/).
+
+## BF16 batch-invariance replay (30 November 2026)
+
+`results/bf16_batch_invariance_replay_2026-11-30/`: the same 100 questions and recorded searches as the 29 November
+replay, served with BF16 weights and a BF16 KV cache on one H100 (vLLM 0.33.0). Identical answers between two loaded
+replays: 59% in default mode, 100% with `VLLM_BATCH_INVARIANT=1` (also with prefix caching and chunked prefill off),
+against 20% for the FP8 configuration with the same setting. The load-dependent differences of the final configuration
+come from its FP8 path. In vLLM 0.33.0, `VLLM_BATCH_INVARIANT=1` turns on the breakable CUDA graph runner for this model,
+which crashed under load; set `VLLM_USE_BREAKABLE_CUDAGRAPH=0`.
 
 ## References
 

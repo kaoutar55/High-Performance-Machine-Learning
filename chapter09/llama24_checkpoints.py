@@ -1,10 +1,10 @@
-"""Chapter 9: rebuild of the Llama-3.1-8B-Instruct 2:4 SparseGPT checkpoint with the LM head kept dense.
+"""Chapter 9: the Llama-3.1-8B-Instruct 2:4 SparseGPT checkpoint with the LM head kept dense.
 
-Uses gemma24_rerun.build() (quantize.py's own recipe, calibration and save code) with the model id set to Llama, and
+Uses gemma24_checkpoints.build() (quantize.py's own recipe, calibration and save code) with the model id set to Llama, and
 adds a `masks` check for the untied LM head and the 32-layer decoder.
 
-    python llama24_rerun.py build --variant sparse24_sparsegpt --recipe fixed --prompts prompts_single.jsonl --out DIR
-    python llama24_rerun.py masks --ckpt DIR --out masks.json [--expect fixed]
+    python llama24_checkpoints.py build --variant sparse24_sparsegpt --recipe fixed --prompts prompts_single.jsonl --out DIR
+    python llama24_checkpoints.py masks --ckpt DIR --out masks.json [--expect fixed]
 """
 import argparse
 import collections
@@ -16,7 +16,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gemma24_rerun  # noqa: E402
+import gemma24_checkpoints  # noqa: E402
 
 MODEL = "meta-llama/Llama-3.1-8B-Instruct"
 N_LAYERS = 32
@@ -24,12 +24,12 @@ PROJ = ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_pr
 
 
 def masks(ckpt, out, expect=None):
-    """gemma24_rerun.check() plus: the 2:4 group test on lm_head.weight, lm_head and embed_tokens zero fractions,
+    """gemma24_checkpoints.check() plus: the 2:4 group test on lm_head.weight, lm_head and embed_tokens zero fractions,
     and the count of exactly-2:4 tensors per projection name and per layer (7 x 32 = 224 expected)."""
     import torch
     from safetensors import safe_open
     tmp = tempfile.NamedTemporaryFile(suffix=".json", delete=False).name
-    gemma24_rerun.check(ckpt, tmp)
+    gemma24_checkpoints.check(ckpt, tmp)
     base = json.load(open(tmp))
     os.unlink(tmp)
     rows = base["tensors"]
@@ -76,7 +76,7 @@ if __name__ == "__main__":
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     if a.what == "build":
-        gemma24_rerun.MODEL = MODEL                    # build() reads the module constant
-        gemma24_rerun.build(a.variant, a.prompts, a.out, a.recipe)
+        gemma24_checkpoints.MODEL = MODEL                    # build() reads the module constant
+        gemma24_checkpoints.build(a.variant, a.prompts, a.out, a.recipe)
     else:
         masks(a.ckpt, a.out, a.expect)

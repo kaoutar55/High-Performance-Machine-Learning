@@ -1,33 +1,17 @@
 # Chapter 12: The Mature ML System
 
-**Status: case study run on 2026-11-19 to 2026-11-23 (H100).** Results are in `results/case_study.json`, the file the
-chapter build reads. E9 (cost per task by GPU) ran the final configuration on an L40S and an A100 on Modal; the
-optional llm-d run on Kubernetes (`k8s/`) was not run.
+## What this lab shows
 
-Companion code for Chapter 12: the multimodal, agentic RAG system. The case study serves Qwen3-VL-8B-Instruct
-with vLLM 0.33.0 behind an agent that retrieves from a BGE-M3 + FAISS text index and a ColQwen3 page-image index over
-the ViDoRe V3 corpora (computer science, finance and HR). A cumulative ladder of experiments (E0 to E7) adds one
-serving optimization at a time on H100 GPUs and measures goodput, latency, accuracy and GPU-seconds per completed task.
-E8 measures scale-out with three routing policies, E9 the choice of GPU, R0 retrieval quality, R1 run-to-run
-variation and a vLLM version regression gate, and R2 batch invariance.
+The case study builds the multimodal, agentic RAG system: Qwen3-VL-8B-Instruct served with vLLM 0.33.0 behind an
+agent that retrieves from a BGE-M3 + FAISS text index and a ColQwen3 page-image index over the ViDoRe V3 corpora
+(computer science, finance and HR). A cumulative ladder of experiments (E0 to E7) adds one serving optimization at a
+time on H100 GPUs and measures goodput, latency, accuracy and GPU-seconds per completed task. E8 measures scale-out
+with three routing policies, E9 the choice of GPU, R0 retrieval quality, R1 run-to-run variation and a vLLM version
+regression gate, and R2 batch invariance. The code demonstrates Principles #47 to #51: account cost per completed task
+at the latency objective, size prefill and decode capacity for their objectives, measure multi-step workloads by task
+completion time, gate every change on pinned measurements, and evaluate an architecture by its measured cost.
 
-| File | Purpose |
-|---|---|
-| `build_corpus.py` | Download ViDoRe V3 CS, Finance-EN and HR at run time; render pages; license report |
-| `indexing.py` | BGE-M3 + FAISS text index, ColQwen3 page index, retrieval service (Modal, or HTTP when `RETRIEVAL_URL` is set), R0 evaluation |
-| `serve_vlm.py` | vLLM 0.33.0 server for Qwen3-VL-8B-Instruct on Modal, one configuration per experiment |
-| `configs/experiments.yaml` | The cumulative experiments E0–E9, R1, R2, load points, objectives |
-| `agent.py`, `tools.json`, `system_prompt.txt` | Agent controller, tools, OpenTelemetry-named spans |
-| `router.py`, `routed_client.py` | Round-robin, session-affinity and prefix-aware routing (E8) |
-| `loadgen_agent.py` | Open-loop multi-turn load generator |
-| `evaluate.py`, `metrics.py` | Exact/numeric match, then a position-swapped judge; nDCG and recall |
-| `cost.py` | Cost per completed task |
-| `regress.py` | The regression gate |
-| `smoke_test.py` | Checks vLLM 0.33.0 features before any experiment |
-| `report.py` | Builds results/case_study.json for the chapter |
-| `k8s/` | Optional llm-d 1.0 values for the Kubernetes run |
-
-## Experimental setup
+## Requirements
 
 | Item | Value |
 |---|---|
@@ -39,9 +23,36 @@ variation and a vLLM version regression gate, and R2 batch invariance.
 | Corpus | ViDoRe V3 computer science, finance (English) and HR at pinned revisions: 5,412 pages, 842 English questions, graded qrels |
 | Load | open-loop Poisson task arrivals; rates 0.5, 1, 2, 4, 8, 16 tasks/s in ascending order, stopping one rate above goodput; 600 s per rate after 60 s warm-up; 3 repeats per rate (E8: 1) |
 | Objective | task completion time <= 20 s; goodput = highest rate at which >= 90% of tasks met it in all 3 repeats; table rows are medians of the 3 repeats at goodput |
-| Cost | GPU-seconds per task = GPUs / goodput, at utilization 1.0 (E0-E6: two H100s; E7 and E9: one GPU). Cost per task at a price per GPU-hour = GPU-seconds per task x price / 3,600 (`cost.py`); see [GPU-seconds and cost per task](#gpu-seconds-and-cost-per-task-for-the-case-study) |
+| Cost | GPU-seconds per task = GPUs / goodput, at utilization 1.0 (E0-E6: two H100s; E7 and E9: one GPU). Cost per task at a price per GPU-hour = GPU-seconds per task x price / 3,600 (`cost.py`); see [GPU-seconds and cost per task](online_resources.md#gpu-seconds-and-cost-per-task-for-the-case-study) |
 
-Notes:
+E9 ran the E7 configuration on an L40S and an A100 on Modal. The Kubernetes values in `k8s/` (llm-d 1.0) are an
+optional setup that the reference results do not include.
+
+## How to run
+
+```bash
+cd chapter12
+python smoke_test.py                                   # checks the vLLM 0.33.0 features the experiments use
+python build_corpus.py --out data/                     # pages/*.png, corpus.jsonl, queries.jsonl, license report
+modal run indexing.py::build --data data/              # text and page indexes on the Modal volume hpml-ch12-index
+modal deploy indexing.py                               # retrieval service (or set RETRIEVAL_URL for an HTTP service)
+modal run indexing.py::eval_retrieval                  # R0: nDCG@10 and recall@5
+modal deploy serve_vlm.py                              # vLLM server, one configuration per experiment
+VLM_URL=... python loadgen_agent.py --exp E2 --gpu H100
+VLM_URLS=url1,url2,url3,url4 python loadgen_agent.py --exp E8 --policy prefix
+python regress.py results/candidate.json results/baseline.json
+python report.py                                       # builds results/case_study.json
+```
+
+The experiments, load points and objectives are in `configs/experiments.yaml`. Single measurements:
+
+```bash
+VLM_URL=... RETRIEVAL_URL=... python unique_eval.py --exp E0s --concurrency 4 --out results/unique_question_accuracy/E0s_unique.jsonl
+python replay_fixed_retrieval.py --exp E7 --questions 100 --out results/fixed_retrieval_replay_2026-11-29
+python energy_per_token.py --config llama_bf16 --model meta-llama/Llama-3.1-8B-Instruct --dtype bfloat16 ...
+```
+
+Notes on the case study:
 
 - Agent: the first model call of each task must be a tool call (`require_tool_first: true` in `configs/experiments.yaml`).
   Without it, Qwen3-VL-8B answered 46% of E2 tasks at step 0 without opening any document (accuracy 10.6% on those
@@ -60,7 +71,17 @@ Notes:
   verdicts and 83.3% of the "wrong" verdicts). Exact or numeric matching is the weaker part (87.8%, against 92.0% for
   the judge). The sample is half judged-correct and half judged-wrong, so these figures describe the verdicts, not task accuracy.
 
-## Results
+## What to predict first
+
+- Task time of the agent is the sum of its steps; with a stable prompt prefix, most of each step's prompt is already
+  in the prefix cache, so the prefix hit rate rises and the prefill cost per step falls.
+- Goodput is set by the step that saturates first; lowering the image resolution and the weight and KV bytes raises
+  it, and GPU-seconds per task fall in proportion.
+- Prefix-aware routing keeps the hit rate of a single replica as replicas are added; round-robin lowers it.
+- At temperature 0, load changes the batch composition, and without batch-invariant kernels it changes the
+  arithmetic and some answers; requests sent one at a time repeat their answers more often.
+
+## Reference results
 
 Retrieval (R0, 842 questions, nDCG@10): text 48.3, page image 69.5, hybrid (reciprocal rank
 fusion) 60.3, page image in 4 bits 69.3. Recall@5: 40.7, 60.2, 52.0, 60.1.
@@ -79,9 +100,25 @@ fusion) 60.3, page image in 4 bits 69.3. Recall@5: 40.7, 60.2, 52.0, 60.1.
 | E7 | 4-bit page retriever on the generator's GPU, compiled | 42.7 | 3.0 / 6.0 | 4.2 | 71 | 2.1 | 4 | 1 | 0.25 |
 
 E6 was run at the two lowest rates only, so its goodput and GPU-seconds per task are not comparable with the other rows.
-The goodputs are grid values. On 29 November 2026 E3 (96.6, 97.0 and 98.6% of tasks within 20 s) and E7 (100% in all three
-repeats) also passed at 6 tasks/s, so both reach at least 6 tasks/s and E7 uses at most 0.17 GPU-seconds per task
-(`results/group1_2026-11-29/`).
+
+The goodputs are grid values. E3 and E7 at 6 tasks/s, three repeats each, 29 November 2026
+([`results/knee_rates_2026-11-29/`](results/knee_rates_2026-11-29/)): E3 met the objective for 96.6, 97.0 and 98.6% of
+tasks and E7 for 100% in all three repeats, so both reach at least 6 tasks/s and E7 uses at most 0.17 GPU-seconds per
+task.
+
+Single pass with the final serving changes (E0s: E0 with the E3 image budget, the E5 FP8 model and FP8 KV cache, and
+the E7 colocated, compiled 4-bit retriever on one H100), each of the 842 questions once, concurrency 4, 28 November
+2026 ([`results/unique_question_accuracy_2026-11-28/summary.json`](results/unique_question_accuracy_2026-11-28/summary.json)):
+
+| Configuration | Accuracy, judge (%) | Wilson 95% | Exact match (%) | Task time p50 (s) | Model calls per task |
+|---|---|---|---|---|---|
+| E0 | 57.6 | 54.2–60.9 | 33.4 | 3.70 | 1.0 |
+| E0s | 54.5 | 51.1–57.9 | 32.2 | 1.87 | 1.0 |
+| E7 | 44.5 | 41.2–47.9 | 23.0 | 2.01 | 4.17 |
+
+Paired differences on the judge verdicts: E0s − E0 −3.1 points (paired SE 1.2), E7 − E0s −10.0 points (paired SE 1.6).
+E0s goodput on one H100: 2 tasks/s under the three-repeat rule; 3 tasks/s passed in the two repeats that ran within
+the job's time limit.
 
 ### Scale-out and routing (E8, E7 configuration, one repeat)
 
@@ -128,16 +165,48 @@ free at vLLM start-up, 37.9 GiB requested), so the L40S row uses 0.70. L40S and 
 | R2: `VLLM_BATCH_INVARIANT=1` on E7 | goodput change 0% (4 tasks/s in both); p50 at goodput +14%; identical answers across load 18.8% (17.9% without) |
 
 Answers repeat between runs at 0.5 tasks/s in 53-59% of tasks for E2-E4 and in 20-26% from E5 on (FP8 weights and FP8
-KV cache); R2 ran batch invariance on E7 only, where it left agreement unchanged. A replay of 100 E7 questions (29 November 2026) found the retrieval service
-deterministic (130 of 130 recorded calls identical); with retrieval fixed, two runs agreed on 41% of answers at 0.5 tasks/s and
-91% with one task at a time, against 19% with the live service (`results/group1_2026-11-29/summary.json`, key `replay`).
-A second replay session the same day, without the retriever process, gave 19% at 0.5 tasks/s with the default kernels (the
-41% did not reproduce), 20% with `VLLM_BATCH_INVARIANT=1` and 91% with the flag and one task at a time; with the flag, 20 of the
-80 differing questions already differed in the first model call. The flag kept the FLASH_ATTN backend and replaced the
-BF16 matmuls with a Triton kernel, while the FP8 linear layers ran the same block-scaled DeepGEMM kernel in both modes, so this session
-did not isolate the remaining load-dependent cause; the BF16 replay below places it in the FP8 path (`results/batch_invariance_replay_2026-11-29/`, `E7_divergence.json`).
+KV cache); R2 ran batch invariance on E7 only, where it left agreement unchanged. Replays of 100 E7 questions with the
+search results fixed, one H100, vLLM 0.33.0:
 
-### Result files
+| Replay session | Setup | Identical answers between two runs |
+|---|---|---|
+| 29 November 2026, retriever process running, retrieval service re-queried and fixed ([`results/fixed_retrieval_replay_2026-11-29/summary.json`](results/fixed_retrieval_replay_2026-11-29/summary.json), key `replay`) | FP8, default kernels, 0.5 tasks/s | 41% |
+| same session | FP8, default kernels, one task at a time | 91% |
+| same session | FP8, live retrieval service, 0.5 tasks/s | 19% |
+| 29 November 2026, recorded searches, no retriever process ([`results/batch_invariance_replay_2026-11-29/`](results/batch_invariance_replay_2026-11-29/), `E7_divergence.json`) | FP8, default kernels, 0.5 tasks/s | 19% |
+| same session | FP8, `VLLM_BATCH_INVARIANT=1`, 0.5 tasks/s | 20% |
+| same session | FP8, `VLLM_BATCH_INVARIANT=1`, one task at a time | 91% |
+| 30 November 2026, recorded searches ([`results/bf16_batch_invariance_replay_2026-11-30/`](results/bf16_batch_invariance_replay_2026-11-30/)) | BF16 weights and KV cache, default kernels, 0.5 tasks/s | 59% |
+| same session | BF16, `VLLM_BATCH_INVARIANT=1`, 0.5 tasks/s | 100% |
+
+The retrieval service was deterministic (130 of 130 recorded calls returned identical results). With
+`VLLM_BATCH_INVARIANT=1` in the FP8 configuration, 20 of the 80 differing questions already differed in the first model
+call; vLLM kept the FLASH_ATTN backend and replaced the BF16 matmuls with a Triton kernel, while the FP8 linear layers
+ran the same block-scaled DeepGEMM kernel in both modes. The BF16 replay, where batch-invariant mode gave 100%
+agreement, places the remaining load-dependent differences in the FP8 path. The two FP8 sessions at 0.5 tasks/s with
+default kernels gave 41% and 19%.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `build_corpus.py` | Download ViDoRe V3 CS, Finance-EN and HR at run time; render pages; license report |
+| `indexing.py` | BGE-M3 + FAISS text index, ColQwen3 page index, retrieval service (Modal, or HTTP when `RETRIEVAL_URL` is set), R0 evaluation |
+| `serve_vlm.py` | vLLM 0.33.0 server for Qwen3-VL-8B-Instruct on Modal, one configuration per experiment |
+| `configs/experiments.yaml` | The cumulative experiments E0–E9, R1, R2, load points, objectives |
+| `agent.py`, `tools.json`, `system_prompt.txt` | Agent controller, tools, OpenTelemetry-named spans |
+| `router.py`, `routed_client.py` | Round-robin, session-affinity and prefix-aware routing (E8) |
+| `loadgen_agent.py` | Open-loop multi-turn load generator |
+| `evaluate.py`, `metrics.py` | Exact/numeric match, then a position-swapped judge; nDCG and recall |
+| `cost.py` | Cost per completed task |
+| `regress.py` | The regression gate |
+| `smoke_test.py` | Checks vLLM 0.33.0 features before any experiment |
+| `report.py` | Builds results/case_study.json for the chapter |
+| `k8s/` | Optional llm-d 1.0 values for the Kubernetes run |
+| `retrieval_client.py` | HTTP client of the retrieval service |
+| `unique_eval.py` | Accuracy on each of the 842 questions once, without a rate limit |
+| `replay_fixed_retrieval.py`, `replay_divergence.py` | Replays with recorded search results, and the first point where two runs differ |
+| `energy_per_token.py` | GPU board energy per output token from NVML |
 
 | Path | Contents |
 |---|---|
@@ -147,7 +216,10 @@ did not isolate the remaining load-dependent cause; the BF16 replay below places
 | `results/E8_*`, `results/R1_*`, `results/R2.json`, `results/R0*.json` | scale-out, regression gate, batch invariance, retrieval |
 | `results/e9_modal/`, `results/E9.json` | GPU choice (L40S and A100 on Modal) |
 | `results/judge_agreement.json` | second-judge and human check of the verdicts |
-| `results/group1_2026-11-29/` | E7 replay with fixed retrieval; E3 and E7 at 6 tasks/s (`summary.json`, per-task records, pip freezes) |
+| `results/fixed_retrieval_replay_2026-11-29/` | E7 replay with fixed retrieval (`summary.json`, key `replay`; per-task records; pip freezes) |
+| `results/knee_rates_2026-11-29/` | E3 and E7 at 6 tasks/s, three repeats (`summary.json`, key `knees`; per-task records; pip freezes) |
+| `results/unique_question_accuracy_2026-11-28/` | accuracy on the 842 unique questions for E0, E0s and E7, and the E0s goodput (`summary.json`, per-question verdicts in `*_unique_verdicts.jsonl`) |
+| `results/bf16_batch_invariance_replay_2026-11-30/` | E7 replay with BF16 weights and a BF16 KV cache, default and batch-invariant (see its README) |
 | `results/batch_invariance_replay_2026-11-29/` | E7 replay with recorded retrieval, default and `VLLM_BATCH_INVARIANT=1`, every model call logged (`E7_divergence.json`) |
 | `results/energy_per_token_h100_2026-11-29.json` | GPU board energy per output token (NVML) for Gemma-2B and Llama-3.1-8B in vLLM 0.33.0 on one H100 (`energy_per_token.py`) |
 
@@ -155,121 +227,12 @@ Traces (`*_trace.jsonl`) are not in the repository.
 
 ## Online resources
 
-The print chapter refers to the material below. Reference numbers are those of the chapter.
-
-- [`online_resources.md`](online_resources.md): the final quiz answers and the full reference list of the chapter,
-  numbered as in the text, and the energy and replay measurements of November 2026 (section *Additional measurements
-  (November 2026)*). The answers are also in [`knowledge_check_solutions.md`](knowledge_check_solutions.md).
-- The list of the book's 51 Performance Engineering Principles, with the chapter that states each one:
-  [`docs/principles.md`](../docs/principles.md).
-- The follow-up run of 28 November 2026 (accuracy on the 842 unique questions for E0, E0s and E7, and the E0s
-  goodput): [`results/review_followup_2026-11-28/`](results/review_followup_2026-11-28/), with the values in
-  [`summary.json`](results/review_followup_2026-11-28/summary.json) and the per-question verdicts in the `*_unique_verdicts.jsonl` files
-  (driver: [`unique_eval.py`](unique_eval.py)).
-- Full scale-out and GPU-choice results: [Scale-out and routing (E8)](#scale-out-and-routing-e8-e7-configuration-one-repeat)
-  and [Choosing the GPU (E9)](#choosing-the-gpu-e9-e7-configuration) above.
-- Running the routing comparison on Kubernetes with llm-d 1.0 and four vLLM pods: [`k8s/`](k8s/README.md). llm-d
-  replaces the case study's router with its precise prefix-cache scorer and adds flow control and autoscaling [6].
-
-### Cluster serving frameworks (November 2026)
-
-Features change with each release, and all three projects release about monthly.
-
-| | llm-d 1.0 | NVIDIA Dynamo 1.6 | KServe 0.18 |
-|---|---|---|---|
-| Governance, license | CNCF Sandbox, Apache 2.0 | NVIDIA-led, Apache 2.0 | CNCF Incubating, Apache 2.0 |
-| Interface | Gateway API Inference Extension | Own frontend and CRDs; can plug into the Gateway API | `LLMInferenceService` CRD |
-| Routing | Filter, score, pick; precise prefix-cache scoring from KV events; latency predictor | KV-aware router; flow control | Through llm-d |
-| Prefill/decode pools | Yes | Yes, with planner | Through llm-d |
-| KV offload | CPU, SSD; peer-to-peer prefix sharing | GPU, CPU, SSD, object storage | Through llm-d |
-| Engines | vLLM, SGLang, TensorRT-LLM | vLLM, SGLang, TensorRT-LLM | vLLM and others |
-
-### Failure modes of a multi-replica LLM service
-
-| Failure | Effect without a mechanism | Mechanism | Cost |
-|---|---|---|---|
-| Replica crash | In-flight requests fail | Health checks; request migration; client retry | Recomputed prefill for migrated requests |
-| Overload | Queues grow and most requests miss their objectives | Admission control and load shedding (503 with Retry-After); priority bands | Rejected requests |
-| Router failure | Service unavailable | Redundant routers; hot standby | Extra router instances |
-| Cold start | Minutes before a new replica serves | Weights cached on local disk or CPU memory; sleep mode; weight streaming | Memory or storage |
-| Spot preemption | Replica lost with short notice | Migration to on-demand replicas; checkpointed state | Lower savings |
-| Upgrade | Capacity drops during rollout; regressions | Rolling or canary upgrades; regression gates | Duplicate capacity during rollout |
-
-### Architecture choices and their reported effect on inference cost
-
-As measured by the authors of each paper.
-
-| Design | Example | Reported effect |
-|---|---|---|
-| Multi-head latent attention + MoE | DeepSeek-V2 (236B total, 21B active) | 93.3% smaller KV cache and 5.76× higher maximum generation throughput than DeepSeek 67B [46] |
-| Local:global attention 5:1, 1,024-token window | Gemma 3 | KV memory overhead at 32K context reduced from about 60% to under 15% [43] |
-| Attention:Mamba 1:7 with MoE | Jamba | 4 GB KV cache at 256K context against 32 GB for Mixtral; 3× Mixtral's throughput at 128K [44] |
-| Hybrid Mamba-Transformer | Nemotron-H 8B and 56B | Up to 3× faster inference than similarly sized Transformers at similar accuracy [47] |
-| Blockwise NAS on a trained model | Nemotron-51B from Llama-3.1-70B | Up to 2.17× throughput on one H100 with about 98.4% of the parent's accuracy [48] |
-
-### GPU-seconds and cost per task for the case study
-
-The chapter reports GPU-seconds per task: GPUs / goodput, at full utilization. The cost per task at your own price is
-price per GPU-hour x GPUs / (goodput x utilization x 3,600), or GPU-seconds per task x price per GPU-hour / 3,600 at
-full utilization (`cost.py`).
-
-| Experiment | GPUs | Goodput (tasks/s) | GPU-seconds per task |
-|---|---|---|---|
-| E0, E1 | 2 x H100 | 1 | 2.0 |
-| E2 | 2 x H100 | 2 | 1.0 |
-| E3, E4 | 2 x H100 | 4 | 0.5 |
-| E5 | 2 x H100 | 8 | 0.25 |
-| E6 | 2 x H100 | at least 1 (tested to 1) | at most 2.0 |
-| E7 | 1 x H100 | 4 | 0.25 |
-| E9 L40S (Modal) | 1 | 1 | 1.0 |
-| E9 A100 80GB (Modal) | 1 | 1 | 1.0 |
-| E9 H100 (E7) | 1 | 4 | 0.25 |
-
-[`cost.py`](cost.py) prints 2.0 and 5.0 GPU-seconds per task for one GPU at 0.5 tasks/s, with utilization 1.0 and 0.4
-(a price of 1 per GPU-hour, times 3,600).
-
-### H100 price trend
-
-The median on-demand H100 price across 46 providers rose by about 32% between November 2025 and November 2026
-(GetDeploying, "GPU Price Trends", weekly median on-demand prices across providers, accessed 7 November 2026,
-https://getdeploying.com/gpu-price-trends).
-
-### Status of the OpenTelemetry GenAI semantic conventions
-
-As of November 2026 the OpenTelemetry semantic conventions for generative AI had Development status, so attribute
-names could still change between versions (OpenTelemetry, "Semantic Conventions for Generative AI Systems", accessed
-7 November 2026, https://opentelemetry.io/docs/specs/semconv/gen-ai/).
-
-### Serving-framework landscape notes (November 2026)
-
-- llm-d 1.0 was a CNCF Sandbox project (llm-d Project, "llm-d v1.0: State-of-the-Art Inference, Ready for Day 2",
-  October 2026, https://llm-d.ai/blog/llm-d-v1.0-state-of-the-art-inference-ready-for-day-2).
-- Hugging Face put its TGI server in maintenance mode and recommends vLLM and SGLang (Hugging Face, "Text Generation
-  Inference" documentation, accessed 25 October 2026, https://huggingface.co/docs/text-generation-inference/index).
-- Amazon reported that its Rufus assistant runs on vLLM across tens of thousands of Trainium chips (Amazon Web
-  Services, "How Amazon Scaled Rufus by Building Multi-Node Inference Using AWS Trainium Chips and vLLM", AWS Machine
-  Learning Blog, August 2025,
-  https://aws.amazon.com/blogs/machine-learning/how-amazon-scaled-rufus-by-building-multi-node-inference-using-aws-trainium-chips-and-vllm).
-- The feature comparison of llm-d, Dynamo and KServe above is dated November 2026.
-
-### Disaggregated prefill status in vLLM
-
-vLLM's documentation (vLLM 0.33.0, November 2026) marked disaggregated prefill as experimental and subject to change
-(vLLM Project, "Disaggregated Prefilling (experimental)", vLLM documentation v0.33.0, accessed 25 November 2026,
-https://docs.vllm.ai/en/v0.33.0/features/disagg_prefill/).
-
-### Batch invariance in vLLM 0.33.0
-
-vLLM provided batch invariance as a beta feature (`VLLM_BATCH_INVARIANT=1`) on NVIDIA GPUs of compute capability 8.0
-and newer and on recent AMD GPUs. With tensor parallelism it disabled some custom all-reduce implementations (vLLM
-Project, "Batch Invariance", vLLM documentation, accessed 7 November 2026,
-https://docs.vllm.ai/en/latest/features/batch_invariance/).
-
-### BF16 batch-invariance replay (30 November 2026)
-
-`results/bf16_batch_invariance_replay_2026-11-30/`: the same 100 questions and recorded searches as the 29 November
-replay, served with BF16 weights and a BF16 KV cache on one H100 (vLLM 0.33.0). Identical answers between two loaded
-replays: 59% in default mode, 100% with `VLLM_BATCH_INVARIANT=1` (also with prefix caching and chunked prefill off),
-against 20% for the FP8 configuration with the same setting. The load-dependent differences of the final configuration
-come from its FP8 path. In vLLM 0.33.0, `VLLM_BATCH_INVARIANT=1` turns on the breakable CUDA graph runner for this model,
-which crashed under load; set `VLLM_USE_BREAKABLE_CUDAGRAPH=0`.
+- [`online_resources.md`](online_resources.md): final quiz answers, energy per output token and the replay
+  measurements, cluster serving frameworks, failure modes of a multi-replica service, architecture choices and their
+  effect on inference cost, GPU-seconds and cost per task, the H100 price trend, the status of the OpenTelemetry GenAI
+  conventions, serving-framework notes, disaggregated prefill and batch invariance in vLLM 0.33.0, and the full
+  reference list of the chapter, numbered as in the text.
+- [`k8s/`](k8s/README.md): the routing comparison on Kubernetes with llm-d 1.0 and four vLLM pods. llm-d replaces the
+  case study's router with its precise prefix-cache scorer and adds flow control and autoscaling.
+- [`knowledge_check_solutions.md`](knowledge_check_solutions.md): final quiz answers.
+- [`docs/principles.md`](../docs/principles.md): the book's 51 Performance Engineering Principles.

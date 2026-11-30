@@ -1,4 +1,4 @@
-"""Chapter 9: re-run of the Gemma-2B-IT 2:4 pruning results on one GPU, outside Modal.
+"""Chapter 9: Gemma-2B-IT 2:4 pruning builds and checks on one GPU, outside Modal.
 
 Question: are the published 2:4 perplexities (magnitude 1,275, SparseGPT 6.6e5, Wanda 1.7e11, against 28.5 for FP16)
 a numerical failure? The pruned models were built in BF16 and evaluated in FP16.
@@ -6,10 +6,10 @@ a numerical failure? The pruned models were built in BF16 and evaluated in FP16.
 The pruning code is quantize.py's own: calibration_set, recipe_for, magnitude_24 and sparsity_report are read from
 its source and executed here (quantize.py itself imports modal), with the prompt-file path as the only change.
 
-    python gemma24_rerun.py build --variant sparse24_wanda --prompts prompts_single.jsonl --out DIR
-    python gemma24_rerun.py check --ckpt DIR --out check.json           # 2:4 mask, dense embedding, tensor hashes
-    python gemma24_rerun.py ppl   --ckpt DIR --dtype bfloat16 --out p.json   # lm-eval wikitext, Transformers backend
-    python gemma24_rerun.py acts  --ckpt DIR --prompts prompts_single.jsonl --out a.json   # per-layer activations
+    python gemma24_checkpoints.py build --variant sparse24_wanda --prompts prompts_single.jsonl --out DIR
+    python gemma24_checkpoints.py check --ckpt DIR --out check.json           # 2:4 mask, dense embedding, tensor hashes
+    python gemma24_checkpoints.py ppl   --ckpt DIR --dtype bfloat16 --out p.json   # lm-eval wikitext, Transformers backend
+    python gemma24_checkpoints.py acts  --ckpt DIR --prompts prompts_single.jsonl --out a.json   # per-layer activations
 """
 import argparse
 import ast

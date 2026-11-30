@@ -1,6 +1,8 @@
 # Chapter 7 online resources
 
-The print chapter refers to the material below. Knowledge check answers are in [`knowledge_check_solutions.md`](knowledge_check_solutions.md).
+Scaling Out: Choosing a Distributed Training Strategy
+
+This document collects the online resources that the print chapter refers to: the full results of the 8 x H100 runs, the all-reduce algorithm choice by message size, and API and hardware notes. Knowledge check answers are in [`knowledge_check_solutions.md`](knowledge_check_solutions.md).
 
 ## DDP, ZeRO-2 and FSDP on one 8 x H100 node
 
@@ -27,9 +29,9 @@ Notes from the run ([`summary.json`](results/nvlink_8xh100_2026-11-29/summary.js
 
 ## All-reduce algorithm choice, three repeats
 
-The same node, all-reduce of FP16 tensors over 8 GPUs, 5 warm-up and 20 timed operations per size, bus bandwidth = algorithm bandwidth x 2(P − 1)/P. Three default runs in separate processes, then one run each with `NCCL_ALGO=Ring` and `NCCL_ALGO=NVLS`; NCCL's choice is read from `NCCL_DEBUG=INFO` with `NCCL_DEBUG_SUBSYS=INIT,TUNING,COLL`. Script: [`allreduce_sweep.py`](allreduce_sweep.py); results: [`allreduce_repeats_8xh100_2026-11-29.json`](results/allreduce_repeats_8xh100_2026-11-29.json). NVLS is NCCL's NVLink SHARP algorithm, which performs the reduction inside the NVSwitch. The published column is the single run of Figure 7.8 (Modal 8 x H100 80GB HBM3, NCCL 2.30.7, 23 October 2026).
+The same node, all-reduce of FP16 tensors over 8 GPUs, 5 warm-up and 20 timed operations per size, bus bandwidth = algorithm bandwidth x 2(P − 1)/P. Three default runs in separate processes, then one run each with `NCCL_ALGO=Ring` and `NCCL_ALGO=NVLS`; NCCL's choice is read from `NCCL_DEBUG=INFO` with `NCCL_DEBUG_SUBSYS=INIT,TUNING,COLL`. Script: [`allreduce_sweep.py`](allreduce_sweep.py); results: [`allreduce_repeats_8xh100_2026-11-29.json`](results/allreduce_repeats_8xh100_2026-11-29.json). NVLS is NCCL's NVLink SHARP algorithm, which performs the reduction inside the NVSwitch. The last column is the single run of Figure 7.8 (Modal 8 x H100 80GB HBM3, NCCL 2.30.7, 23 October 2026).
 
-| Message size | Bus bandwidth, GB/s, median (range) of 3 | NCCL choice (all 3 repeats) | Ring forced | NVLS forced | Published, 1 run |
+| Message size | Bus bandwidth, GB/s, median (range) of 3 | NCCL choice (all 3 repeats) | Ring forced | NVLS forced | Figure 7.8 run, Modal, 23 October 2026 |
 |---|---|---|---|---|---|
 | 1 MiB | 47.0 (45.0–48.8) | RING / LL | 47.2 | 29.0 | 62.0 |
 | 4 MiB | 137.6 (110.0–138.9) | NVLS / SIMPLE | 131.6 | 141.0 | 108.7 |
@@ -38,4 +40,18 @@ The same node, all-reduce of FP16 tensors over 8 GPUs, 5 warm-up and 20 timed op
 | 256 MiB | 433.2 (433.0–433.2) | NVLS / SIMPLE | 349.6 | 431.6 | 433.9 |
 | 1 GiB | 467.8 (467.4–468.0) | NVLS / SIMPLE | 361.4 | 467.5 | 469.1 |
 
-From 4 MiB up, NCCL selected NVLS in every repeat, and at 1 GiB it reached 467.4 to 468.0 GB/s against 361.4 GB/s with the ring forced, so the bus bandwidth above the 450 GB/s link figure comes from the reduction in the switch. At 1 MiB NCCL used a ring with the LL protocol and reached 45.0 to 48.8 GB/s, below the 62.0 GB/s of the published single run on another node.
+From 4 MiB up, NCCL selected NVLS in every repeat, and at 1 GiB it reached 467.4 to 468.0 GB/s against 361.4 GB/s with the ring forced, so the bus bandwidth above the 450 GB/s link figure comes from the reduction in the switch. At 1 MiB NCCL used a ring with the LL protocol and reached 45.0 to 48.8 GB/s, below the 62.0 GB/s of the Figure 7.8 run on another node.
+
+## PyTorch API history for DeviceMesh and fully_shard
+
+The tensor-parallel and sharded-data-parallel APIs used in Chapter 7 reached their current form over several
+releases: DeviceMesh arrived as a beta feature in PyTorch 2.2, and the per-module `fully_shard` API is importable from
+`torch.distributed.fsdp` from PyTorch 2.6 onward (in 2.4 and 2.5 it was a prototype under
+`torch.distributed._composable.fsdp`). On an older release the imports fail or only the older
+`FullyShardedDataParallel` wrapper exists, and the code needs adjusting. The chapter was tested with PyTorch 2.14.1.
+
+## NVLink bandwidth by GPU generation
+
+NVIDIA lists 900 GB/s of bidirectional NVLink bandwidth per GPU for H100 (fourth-generation NVLink), 1.8 TB/s for
+Blackwell, and 3.6 TB/s for Rubin (NVIDIA, "NVLink and NVSwitch", https://www.nvidia.com/en-us/data-center/nvlink/).
+Check the NVIDIA page for the current generation.
