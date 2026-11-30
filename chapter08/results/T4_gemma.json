@@ -1,0 +1,1363 @@
+{
+  "env": {
+    "gpu": "Tesla T4, 15360 MiB, 610.57.04",
+    "vllm": "0.32.0",
+    "model": "google/gemma-2b-it",
+    "dtype": "float16",
+    "slo": {
+      "ttft_ms": 500,
+      "tpot_ms": 50
+    },
+    "slo_long": {
+      "ttft_ms": 2000,
+      "tpot_ms": 50
+    },
+    "max_tokens": 128,
+    "max_tokens_long": 1024
+  },
+  "single": {
+    "startup": [
+      "(APIServer pid=10) INFO 10-25 14:52:32 [api_utils.py:286] non-default args: {'model_tag': 'google/gemma-2b-it', 'model': 'google/gemma-2b-it', 'dtype': 'float16', 'max_model_len': 2048, 'enable_prefix_caching': False}",
+      "(APIServer pid=10) INFO 10-25 14:52:44 [model.py:2152] Using max model len 2048",
+      "), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+      "(EngineCore pid=38) INFO 10-25 14:53:06 [gpu_worker.py:518] Using V2 Model Runner",
+      "(EngineCore pid=38) INFO 10-25 14:53:08 [cuda.py:506] Using TRITON_ATTN attention backend out of potential backends: ['TRITON_ATTN', 'FLEX_ATTENTION'].",
+      "(EngineCore pid=38) INFO 10-25 14:53:17 [utils.py:347] Using LBNHC KV cache layout.",
+      "(EngineCore pid=38) INFO 10-25 14:53:24 [backends.py:1104] [backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/a4aaffed36/rank_0_0/backbone for vLLM's torch.compile",
+      "(EngineCore pid=38) INFO 10-25 14:53:32 [backends.py:398] [backbone] Compiling a graph for compile range (1, 2048) takes 8.33 s",
+      "(EngineCore pid=38) INFO 10-25 14:53:49 [gpu_worker.py:759] Available KV cache memory: 7.06 GiB",
+      "ivalent to --gpu-memory-utilization=0.8988 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9412. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.",
+      "(EngineCore pid=38) INFO 10-25 14:53:49 [kv_cache_utils.py:2327] GPU KV cache size: 411,472 tokens, Maximum concurrency for 2,048 tokens per request: 200.91x",
+      "(EngineCore pid=38) INFO 10-25 14:54:18 [gpu_worker.py:971] CUDA graph pool memory: 0.16 GiB (actual), 0.31 GiB (estimated), difference: 0.15 GiB (90.4%).",
+      "s per-turn reminders) are merged into the leading system prompt. Each new one changes the prompt prefix, so the rest of the conversation misses the prefix cache. Pass a --chat-template that accepts non-leading system messages to avoid this.",
+      "(APIServer pid=10) INFO 10-25 14:54:34 [loggers.py:335] Engine 000: Avg prompt throughput: 197.8 tokens/s, Avg generation throughput: 33.3 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.4%"
+    ],
+    "result": {
+      "rate": 0.25,
+      "completed": 30,
+      "duration_s": 143.46171715000003,
+      "request_throughput": 0.20911502103821009,
+      "output_token_throughput": 26.76672269289089,
+      "goodput_req_s": 0.20911502103821009,
+      "slo_attainment": 1.0,
+      "failed": 0,
+      "slo": {
+        "ttft_ms": 500.0,
+        "tpot_ms": 50.0
+      },
+      "text_chunks_per_token": 1.0,
+      "ttft_ms": {
+        "mean": 187.06838560000278,
+        "p50": 179.55775850001032,
+        "p90": 231.85986529998104,
+        "p95": 232.12711819999754,
+        "p99": 232.7454974900013
+      },
+      "tpot_ms": {
+        "mean": 22.112084597637757,
+        "p50": 21.991559657480238,
+        "p90": 23.07644695196852,
+        "p95": 23.507530988188947,
+        "p99": 24.218221810945035
+      },
+      "itl_ms": {
+        "mean": 22.112084597637757,
+        "p50": 21.390415999988477,
+        "p90": 22.825487500026043,
+        "p95": 23.03286785001717,
+        "p99": 23.980184230017585
+      },
+      "e2e_ms": {
+        "mean": 2995.303129499998,
+        "p50": 2961.427412999996,
+        "p90": 3137.261714900018,
+        "p95": 3159.738207250014,
+        "p99": 3248.1562572200123
+      },
+      "send_lag_ms": {
+        "p50": 1.1055123587766502,
+        "max": 2.117150954177305
+      },
+      "sent_rate": 0.20634788991698302
+    }
+  },
+  "single_wall_s": 294.9,
+  "sweep": {
+    "startup": [
+      "(APIServer pid=199) INFO 10-25 14:57:26 [api_utils.py:286] non-default args: {'model_tag': 'google/gemma-2b-it', 'model': 'google/gemma-2b-it', 'dtype': 'float16', 'max_model_len': 2048, 'enable_prefix_caching': False}",
+      "(APIServer pid=199) INFO 10-25 14:57:26 [model.py:2152] Using max model len 2048",
+      "), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+      "(EngineCore pid=221) INFO 10-25 14:57:46 [gpu_worker.py:518] Using V2 Model Runner",
+      "(EngineCore pid=221) INFO 10-25 14:57:49 [cuda.py:506] Using TRITON_ATTN attention backend out of potential backends: ['TRITON_ATTN', 'FLEX_ATTENTION'].",
+      "(EngineCore pid=221) INFO 10-25 14:57:56 [utils.py:347] Using LBNHC KV cache layout.",
+      "(EngineCore pid=221) INFO 10-25 14:58:06 [gpu_worker.py:759] Available KV cache memory: 7.84 GiB",
+      "ivalent to --gpu-memory-utilization=0.8988 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9412. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.",
+      "(EngineCore pid=221) INFO 10-25 14:58:06 [kv_cache_utils.py:2327] GPU KV cache size: 456,512 tokens, Maximum concurrency for 2,048 tokens per request: 222.91x",
+      "(EngineCore pid=221) INFO 10-25 14:58:13 [gpu_worker.py:971] CUDA graph pool memory: 0.16 GiB (actual), 0.31 GiB (estimated), difference: 0.15 GiB (90.4%).",
+      "s per-turn reminders) are merged into the leading system prompt. Each new one changes the prompt prefix, so the rest of the conversation misses the prefix cache. Pass a --chat-template that accepts non-leading system messages to avoid this.",
+      "(APIServer pid=199) INFO 10-25 14:58:28 [loggers.py:335] Engine 000: Avg prompt throughput: 684.5 tokens/s, Avg generation throughput: 146.3 tokens/s, Running: 7 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.9%",
+      "(APIServer pid=199) INFO 10-25 14:58:38 [loggers.py:335] Engine 000: Avg prompt throughput: 256.5 tokens/s, Avg generation throughput: 86.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+      "(APIServer pid=199) INFO 10-25 14:58:48 [loggers.py:335] Engine 000: Avg prompt throughput: 256.5 tokens/s, Avg generation throughput: 76.5 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=199) INFO 10-25 14:58:58 [loggers.py:335] Engine 000: Avg prompt throughput: 256.5 tokens/s, Avg generation throughput: 57.1 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.2%",
+      "(APIServer pid=199) INFO 10-25 14:59:08 [loggers.py:335] Engine 000: Avg prompt throughput: 255.5 tokens/s, Avg generation throughput: 70.9 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=199) INFO 10-25 14:59:18 [loggers.py:335] Engine 000: Avg prompt throughput: 102.6 tokens/s, Avg generation throughput: 17.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+      "(APIServer pid=199) INFO 10-25 14:59:28 [loggers.py:335] Engine 000: Avg prompt throughput: 153.9 tokens/s, Avg generation throughput: 44.0 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+      "(APIServer pid=199) INFO 10-25 14:59:38 [loggers.py:335] Engine 000: Avg prompt throughput: 307.8 tokens/s, Avg generation throughput: 51.1 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.5%",
+      "(APIServer pid=199) INFO 10-25 14:59:48 [loggers.py:335] Engine 000: Avg prompt throughput: 101.1 tokens/s, Avg generation throughput: 53.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=199) INFO 10-25 14:59:58 [loggers.py:335] Engine 000: Avg prompt throughput: 201.1 tokens/s, Avg generation throughput: 35.1 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.2%",
+      "(APIServer pid=199) INFO 10-25 15:00:08 [loggers.py:335] Engine 000: Avg prompt throughput: 256.5 tokens/s, Avg generation throughput: 77.6 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+      "(APIServer pid=199) INFO 10-25 15:00:18 [loggers.py:335] Engine 000: Avg prompt throughput: 303.3 tokens/s, Avg generation throughput: 61.8 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.2%",
+      "(APIServer pid=199) INFO 10-25 15:00:28 [loggers.py:335] Engine 000: Avg prompt throughput: 256.1 tokens/s, Avg generation throughput: 81.5 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=199) INFO 10-25 15:00:38 [loggers.py:335] Engine 000: Avg prompt throughput: 256.5 tokens/s, Avg generation throughput: 42.2 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.5%",
+      "(APIServer pid=199) INFO 10-25 15:00:48 [loggers.py:335] Engine 000: Avg prompt throughput: 205.2 tokens/s, Avg generation throughput: 70.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+      "(APIServer pid=199) INFO 10-25 15:00:58 [loggers.py:335] Engine 000: Avg prompt throughput: 456.2 tokens/s, Avg generation throughput: 91.9 tokens/s, Running: 5 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.7%",
+      "(APIServer pid=199) INFO 10-25 15:01:08 [loggers.py:335] Engine 000: Avg prompt throughput: 508.9 tokens/s, Avg generation throughput: 152.9 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.4%",
+      "(APIServer pid=199) INFO 10-25 15:01:18 [loggers.py:335] Engine 000: Avg prompt throughput: 811.4 tokens/s, Avg generation throughput: 136.9 tokens/s, Running: 11 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.4%",
+      "(APIServer pid=199) INFO 10-25 15:01:28 [loggers.py:335] Engine 000: Avg prompt throughput: 406.5 tokens/s, Avg generation throughput: 162.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+      "(APIServer pid=199) INFO 10-25 15:01:38 [loggers.py:335] Engine 000: Avg prompt throughput: 391.2 tokens/s, Avg generation throughput: 97.9 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.4%",
+      "(APIServer pid=199) INFO 10-25 15:01:48 [loggers.py:335] Engine 000: Avg prompt throughput: 512.9 tokens/s, Avg generation throughput: 121.8 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.5%",
+      "(APIServer pid=199) INFO 10-25 15:01:58 [loggers.py:335] Engine 000: Avg prompt throughput: 704.1 tokens/s, Avg generation throughput: 121.2 tokens/s, Running: 13 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.6%",
+      "(APIServer pid=199) INFO 10-25 15:02:08 [loggers.py:335] Engine 000: Avg prompt throughput: 1006.9 tokens/s, Avg generation throughput: 244.9 tokens/s, Running: 16 reqs, Waiting: 0 reqs, GPU KV cache usage: 2.0%",
+      "(APIServer pid=199) INFO 10-25 15:02:18 [loggers.py:335] Engine 000: Avg prompt throughput: 512.9 tokens/s, Avg generation throughput: 199.0 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.5%",
+      "(APIServer pid=199) INFO 10-25 15:02:28 [loggers.py:335] Engine 000: Avg prompt throughput: 738.7 tokens/s, Avg generation throughput: 173.5 tokens/s, Running: 5 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.6%",
+      "(APIServer pid=199) INFO 10-25 15:02:38 [loggers.py:335] Engine 000: Avg prompt throughput: 858.3 tokens/s, Avg generation throughput: 209.8 tokens/s, Running: 5 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.6%",
+      "(APIServer pid=199) INFO 10-25 15:02:48 [loggers.py:335] Engine 000: Avg prompt throughput: 1275.3 tokens/s, Avg generation throughput: 241.3 tokens/s, Running: 23 reqs, Waiting: 0 reqs, GPU KV cache usage: 2.9%",
+      "(APIServer pid=199) INFO 10-25 15:02:58 [loggers.py:335] Engine 000: Avg prompt throughput: 1667.7 tokens/s, Avg generation throughput: 444.3 tokens/s, Running: 19 reqs, Waiting: 0 reqs, GPU KV cache usage: 2.4%",
+      "(APIServer pid=199) INFO 10-25 15:03:08 [loggers.py:335] Engine 000: Avg prompt throughput: 1518.5 tokens/s, Avg generation throughput: 371.9 tokens/s, Running: 17 reqs, Waiting: 0 reqs, GPU KV cache usage: 2.1%"
+    ],
+    "runs": [
+      {
+        "rate": 0.5,
+        "completed": 60,
+        "duration_s": 136.860813335,
+        "request_throughput": 0.43840160333648953,
+        "output_token_throughput": 56.11540522707066,
+        "goodput_req_s": 0.43840160333648953,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 173.897366683327,
+          "p50": 172.9285149999953,
+          "p90": 219.9034818000257,
+          "p95": 233.17120409999444,
+          "p99": 291.94587328001376
+        },
+        "tpot_ms": {
+          "mean": 23.566955773097174,
+          "p50": 23.716207748031465,
+          "p90": 25.375224872440846,
+          "p95": 25.564052678346727,
+          "p99": 26.189211673070997
+        },
+        "itl_ms": {
+          "mean": 23.566955773097174,
+          "p50": 22.761247999994794,
+          "p90": 23.899897900042788,
+          "p95": 24.07695850003222,
+          "p99": 25.112963310006712
+        },
+        "e2e_ms": {
+          "mean": 3166.9007498666683,
+          "p50": 3181.8494449999835,
+          "p90": 3394.7296548000113,
+          "p95": 3420.6329046999826,
+          "p99": 3498.6311022900313
+        },
+        "send_lag_ms": {
+          "p50": 1.0383407427951852,
+          "max": 2.9043877846106625
+        },
+        "sent_rate": 0.44047658463803085
+      },
+      {
+        "rate": 1.0,
+        "completed": 60,
+        "duration_s": 58.926966728000025,
+        "request_throughput": 1.0182095453335138,
+        "output_token_throughput": 130.33082180268977,
+        "goodput_req_s": 1.0182095453335138,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 191.78585971666658,
+          "p50": 173.33973649999734,
+          "p90": 283.40574829998104,
+          "p95": 320.2341522500489,
+          "p99": 394.61291159997006
+        },
+        "tpot_ms": {
+          "mean": 26.99458840551183,
+          "p50": 26.41681866929114,
+          "p90": 31.72029416850381,
+          "p95": 33.55939414173196,
+          "p99": 34.511335239213075
+        },
+        "itl_ms": {
+          "mean": 26.99458840551183,
+          "p50": 23.93670200001452,
+          "p90": 26.193610599943895,
+          "p95": 26.642747200043004,
+          "p99": 134.01358551003116
+        },
+        "e2e_ms": {
+          "mean": 3620.0985872166693,
+          "p50": 3552.7357010000173,
+          "p90": 4203.922782899952,
+          "p95": 4451.2583914499655,
+          "p99": 4557.429384020016
+        },
+        "send_lag_ms": {
+          "p50": 1.0616645635153077,
+          "max": 2.591928034306079
+        },
+        "sent_rate": 1.0558897801078948
+      },
+      {
+        "rate": 2.0,
+        "completed": 80,
+        "duration_s": 51.52195888999995,
+        "request_throughput": 1.5527359930316516,
+        "output_token_throughput": 198.7502071080514,
+        "goodput_req_s": 1.5527359930316516,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 193.80796430000373,
+          "p50": 177.2782265000501,
+          "p90": 260.2992644999176,
+          "p95": 324.8650595000356,
+          "p99": 378.33163673003116
+        },
+        "tpot_ms": {
+          "mean": 30.024381212007835,
+          "p50": 29.308420633858674,
+          "p90": 34.56193529212601,
+          "p95": 36.784214258267454,
+          "p99": 39.815319410866195
+        },
+        "itl_ms": {
+          "mean": 30.02438121200784,
+          "p50": 24.81845649998604,
+          "p90": 27.803613000003228,
+          "p95": 32.854518800013466,
+          "p99": 136.90603379999857
+        },
+        "e2e_ms": {
+          "mean": 4006.9043782249996,
+          "p50": 3915.7348610000327,
+          "p90": 4564.170745900003,
+          "p95": 5043.14585439999,
+          "p99": 5229.935788580031
+        },
+        "send_lag_ms": {
+          "p50": 1.169113183792092,
+          "max": 2.66476899028234
+        },
+        "sent_rate": 1.6385197989137226
+      },
+      {
+        "rate": 4.0,
+        "completed": 160,
+        "duration_s": 47.02143678799996,
+        "request_throughput": 3.4027033397846442,
+        "output_token_throughput": 435.54602749243446,
+        "goodput_req_s": 1.4248820235348199,
+        "slo_attainment": 0.41875,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 290.2168894937532,
+          "p50": 273.3776830000352,
+          "p90": 433.29865949996247,
+          "p95": 487.79083554998124,
+          "p99": 560.6684823999638
+        },
+        "tpot_ms": {
+          "mean": 55.573222449409435,
+          "p50": 51.592950960630034,
+          "p90": 74.96510568425185,
+          "p95": 79.06739176141686,
+          "p99": 83.43778094173192
+        },
+        "itl_ms": {
+          "mean": 55.57322244940944,
+          "p50": 35.05967149999378,
+          "p90": 141.91740089997893,
+          "p95": 150.5352160000541,
+          "p99": 257.87654364001014
+        },
+        "e2e_ms": {
+          "mean": 7348.016140568751,
+          "p50": 6771.064286000012,
+          "p90": 9827.729160800027,
+          "p95": 10352.418303399993,
+          "p99": 10807.949185959986
+        },
+        "send_lag_ms": {
+          "p50": 1.2210095768168117,
+          "max": 2.9402265996836263
+        },
+        "sent_rate": 3.7858523013936978
+      },
+      {
+        "rate": 8.0,
+        "completed": 320,
+        "duration_s": 59.40645363500005,
+        "request_throughput": 5.386620146796106,
+        "output_token_throughput": 689.4873787899015,
+        "goodput_req_s": 0.0,
+        "slo_attainment": 0.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 2575.1921702125,
+          "p50": 1396.4391459999774,
+          "p90": 8049.09225319997,
+          "p95": 8487.365330850025,
+          "p99": 8815.881159110062
+        },
+        "tpot_ms": {
+          "mean": 237.36127408223425,
+          "p50": 259.78504233464577,
+          "p90": 321.9488453913385,
+          "p95": 324.6044833133862,
+          "p99": 325.374254565669
+        },
+        "itl_ms": {
+          "mean": 237.36127408223427,
+          "p50": 131.82879449999518,
+          "p90": 512.4962023000307,
+          "p95": 529.657187700019,
+          "p99": 547.9897918699612
+        },
+        "e2e_ms": {
+          "mean": 32720.07397865625,
+          "p50": 33776.05476200006,
+          "p90": 41738.05454940002,
+          "p95": 42223.15134570001,
+          "p99": 42502.76639492008
+        },
+        "send_lag_ms": {
+          "p50": 1.2545077451306952,
+          "max": 2.936312567079824
+        },
+        "sent_rate": 7.520573327191168
+      },
+      {
+        "rate": 12.0,
+        "completed": 480,
+        "duration_s": 87.82205287400006,
+        "request_throughput": 5.465597583885507,
+        "output_token_throughput": 699.5964907373449,
+        "goodput_req_s": 0.0,
+        "slo_attainment": 0.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 15254.685892016667,
+          "p50": 10718.319334000058,
+          "p90": 31623.65292100003,
+          "p95": 33665.00181244994,
+          "p99": 35109.89880763
+        },
+        "tpot_ms": {
+          "mean": 276.54684715301835,
+          "p50": 324.92395538976393,
+          "p90": 338.19029354173233,
+          "p95": 338.4622168496066,
+          "p99": 338.7292670086612
+        },
+        "itl_ms": {
+          "mean": 276.5468471530184,
+          "p50": 131.42631499994195,
+          "p90": 536.4364774000478,
+          "p95": 539.6591931000444,
+          "p99": 547.2983364000572
+        },
+        "e2e_ms": {
+          "mean": 50376.13548045,
+          "p50": 49977.45098299999,
+          "p90": 57751.13613830002,
+          "p95": 58693.934384100015,
+          "p99": 59178.957911339916
+        },
+        "send_lag_ms": {
+          "p50": 1.1690993667983207,
+          "max": 17.39321226481394
+        },
+        "sent_rate": 11.938525800097619
+      }
+    ]
+  },
+  "sweep_wall_s": 530.1,
+  "long": {
+    "startup": [
+      "(APIServer pid=342) INFO 10-25 15:06:16 [api_utils.py:286] non-default args: {'model_tag': 'google/gemma-2b-it', 'model': 'google/gemma-2b-it', 'dtype': 'float16', 'max_model_len': 6144, 'enable_prefix_caching': False}",
+      "(APIServer pid=342) INFO 10-25 15:06:16 [model.py:2152] Using max model len 6144",
+      "), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+      "(EngineCore pid=364) INFO 10-25 15:06:36 [gpu_worker.py:518] Using V2 Model Runner",
+      "(EngineCore pid=364) INFO 10-25 15:06:39 [cuda.py:506] Using TRITON_ATTN attention backend out of potential backends: ['TRITON_ATTN', 'FLEX_ATTENTION'].",
+      "(EngineCore pid=364) INFO 10-25 15:06:48 [utils.py:347] Using LBNHC KV cache layout.",
+      "(EngineCore pid=364) INFO 10-25 15:06:54 [backends.py:1104] [backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/475d37138d/rank_0_0/backbone for vLLM's torch.compile",
+      "(EngineCore pid=364) INFO 10-25 15:07:02 [backends.py:398] [backbone] Compiling a graph for compile range (1, 2048) takes 7.72 s",
+      "(EngineCore pid=364) INFO 10-25 15:07:19 [gpu_worker.py:759] Available KV cache memory: 7.06 GiB",
+      "ivalent to --gpu-memory-utilization=0.8987 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9413. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.",
+      "(EngineCore pid=364) INFO 10-25 15:07:19 [kv_cache_utils.py:2327] GPU KV cache size: 411,360 tokens, Maximum concurrency for 6,144 tokens per request: 66.95x",
+      "(EngineCore pid=364) INFO 10-25 15:07:45 [gpu_worker.py:971] CUDA graph pool memory: 0.16 GiB (actual), 0.31 GiB (estimated), difference: 0.15 GiB (91.6%).",
+      "s per-turn reminders) are merged into the leading system prompt. Each new one changes the prompt prefix, so the rest of the conversation misses the prefix cache. Pass a --chat-template that accepts non-leading system messages to avoid this.",
+      "(APIServer pid=342) INFO 10-25 15:08:01 [loggers.py:335] Engine 000: Avg prompt throughput: 648.1 tokens/s, Avg generation throughput: 0.7 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 3.0%",
+      "(APIServer pid=342) INFO 10-25 15:08:11 [loggers.py:335] Engine 000: Avg prompt throughput: 1638.8 tokens/s, Avg generation throughput: 4.1 tokens/s, Running: 8 reqs, Waiting: 2 reqs, GPU KV cache usage: 7.5%",
+      "(APIServer pid=342) INFO 10-25 15:08:21 [loggers.py:335] Engine 000: Avg prompt throughput: 1629.0 tokens/s, Avg generation throughput: 59.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=342) INFO 10-25 15:08:31 [loggers.py:335] Engine 000: Avg prompt throughput: 409.7 tokens/s, Avg generation throughput: 21.2 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 2.0%",
+      "(APIServer pid=342) INFO 10-25 15:08:41 [loggers.py:335] Engine 000: Avg prompt throughput: 1229.0 tokens/s, Avg generation throughput: 25.6 tokens/s, Running: 5 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.1%",
+      "(APIServer pid=342) INFO 10-25 15:08:51 [loggers.py:335] Engine 000: Avg prompt throughput: 1209.1 tokens/s, Avg generation throughput: 46.6 tokens/s, Running: 8 reqs, Waiting: 0 reqs, GPU KV cache usage: 8.2%",
+      "(APIServer pid=342) INFO 10-25 15:09:01 [loggers.py:335] Engine 000: Avg prompt throughput: 1638.6 tokens/s, Avg generation throughput: 55.0 tokens/s, Running: 11 reqs, Waiting: 0 reqs, GPU KV cache usage: 11.3%",
+      "(APIServer pid=342) INFO 10-25 15:09:11 [loggers.py:335] Engine 000: Avg prompt throughput: 409.7 tokens/s, Avg generation throughput: 128.1 tokens/s, Running: 13 reqs, Waiting: 0 reqs, GPU KV cache usage: 13.6%",
+      "(APIServer pid=342) INFO 10-25 15:09:21 [loggers.py:335] Engine 000: Avg prompt throughput: 1229.0 tokens/s, Avg generation throughput: 95.9 tokens/s, Running: 16 reqs, Waiting: 0 reqs, GPU KV cache usage: 16.8%",
+      "(APIServer pid=342) INFO 10-25 15:09:31 [loggers.py:335] Engine 000: Avg prompt throughput: 819.3 tokens/s, Avg generation throughput: 164.4 tokens/s, Running: 18 reqs, Waiting: 0 reqs, GPU KV cache usage: 18.7%",
+      "(APIServer pid=342) INFO 10-25 15:09:41 [loggers.py:335] Engine 000: Avg prompt throughput: 409.7 tokens/s, Avg generation throughput: 237.4 tokens/s, Running: 18 reqs, Waiting: 0 reqs, GPU KV cache usage: 19.8%",
+      "(APIServer pid=342) INFO 10-25 15:09:51 [loggers.py:335] Engine 000: Avg prompt throughput: 409.6 tokens/s, Avg generation throughput: 215.2 tokens/s, Running: 19 reqs, Waiting: 0 reqs, GPU KV cache usage: 21.3%",
+      "(APIServer pid=342) INFO 10-25 15:10:01 [loggers.py:335] Engine 000: Avg prompt throughput: 409.6 tokens/s, Avg generation throughput: 218.6 tokens/s, Running: 19 reqs, Waiting: 0 reqs, GPU KV cache usage: 21.6%",
+      "(APIServer pid=342) INFO 10-25 15:10:11 [loggers.py:335] Engine 000: Avg prompt throughput: 819.3 tokens/s, Avg generation throughput: 93.6 tokens/s, Running: 22 reqs, Waiting: 0 reqs, GPU KV cache usage: 24.8%",
+      "(APIServer pid=342) INFO 10-25 15:10:21 [loggers.py:335] Engine 000: Avg prompt throughput: 409.7 tokens/s, Avg generation throughput: 206.1 tokens/s, Running: 22 reqs, Waiting: 0 reqs, GPU KV cache usage: 25.1%",
+      "(APIServer pid=342) INFO 10-25 15:10:31 [loggers.py:335] Engine 000: Avg prompt throughput: 1226.9 tokens/s, Avg generation throughput: 77.7 tokens/s, Running: 26 reqs, Waiting: 0 reqs, GPU KV cache usage: 28.7%",
+      "(APIServer pid=342) INFO 10-25 15:10:41 [loggers.py:335] Engine 000: Avg prompt throughput: 1228.9 tokens/s, Avg generation throughput: 164.0 tokens/s, Running: 27 reqs, Waiting: 0 reqs, GPU KV cache usage: 30.6%",
+      "(APIServer pid=342) INFO 10-25 15:10:51 [loggers.py:335] Engine 000: Avg prompt throughput: 403.3 tokens/s, Avg generation throughput: 242.1 tokens/s, Running: 19 reqs, Waiting: 0 reqs, GPU KV cache usage: 21.0%",
+      "(APIServer pid=342) INFO 10-25 15:11:01 [loggers.py:335] Engine 000: Avg prompt throughput: 819.3 tokens/s, Avg generation throughput: 145.5 tokens/s, Running: 21 reqs, Waiting: 0 reqs, GPU KV cache usage: 23.4%",
+      "(APIServer pid=342) INFO 10-25 15:11:11 [loggers.py:335] Engine 000: Avg prompt throughput: 409.7 tokens/s, Avg generation throughput: 161.7 tokens/s, Running: 22 reqs, Waiting: 0 reqs, GPU KV cache usage: 24.5%",
+      "(APIServer pid=342) INFO 10-25 15:11:21 [loggers.py:335] Engine 000: Avg prompt throughput: 1229.1 tokens/s, Avg generation throughput: 95.8 tokens/s, Running: 22 reqs, Waiting: 0 reqs, GPU KV cache usage: 24.0%",
+      "(APIServer pid=342) INFO 10-25 15:11:31 [loggers.py:335] Engine 000: Avg prompt throughput: 1228.9 tokens/s, Avg generation throughput: 120.5 tokens/s, Running: 22 reqs, Waiting: 0 reqs, GPU KV cache usage: 23.8%",
+      "(APIServer pid=342) INFO 10-25 15:11:41 [loggers.py:335] Engine 000: Avg prompt throughput: 409.7 tokens/s, Avg generation throughput: 239.8 tokens/s, Running: 22 reqs, Waiting: 0 reqs, GPU KV cache usage: 24.1%",
+      "(APIServer pid=342) INFO 10-25 15:11:51 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 312.3 tokens/s, Running: 22 reqs, Waiting: 0 reqs, GPU KV cache usage: 24.9%",
+      "(APIServer pid=342) INFO 10-25 15:12:01 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 302.4 tokens/s, Running: 20 reqs, Waiting: 0 reqs, GPU KV cache usage: 23.1%",
+      "(APIServer pid=342) INFO 10-25 15:12:11 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 283.7 tokens/s, Running: 17 reqs, Waiting: 0 reqs, GPU KV cache usage: 20.1%",
+      "(APIServer pid=342) INFO 10-25 15:12:21 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 246.1 tokens/s, Running: 10 reqs, Waiting: 0 reqs, GPU KV cache usage: 12.0%"
+    ],
+    "runs": [
+      {
+        "rate": 0.25,
+        "completed": 40,
+        "duration_s": 250.79103638900006,
+        "request_throughput": 0.1594953335491477,
+        "output_token_throughput": 163.32322155432723,
+        "goodput_req_s": 0.0,
+        "slo_attainment": 0.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 2000.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 3447.3043881500043,
+          "p50": 2917.7511525001023,
+          "p90": 4614.1600277999605,
+          "p95": 5468.162291199973,
+          "p99": 5901.662078549959
+        },
+        "tpot_ms": {
+          "mean": 102.14508543220919,
+          "p50": 110.34554114076249,
+          "p90": 121.9198066995111,
+          "p95": 122.98114625400774,
+          "p99": 124.71787146581633
+        },
+        "itl_ms": {
+          "mean": 102.14508543220919,
+          "p50": 66.90011300008791,
+          "p90": 73.67876039998009,
+          "p95": 81.52726350002698,
+          "p99": 1756.1478388398268
+        },
+        "e2e_ms": {
+          "mean": 107941.7267853,
+          "p50": 116234.84537350004,
+          "p90": 128321.50233760009,
+          "p95": 128722.59068605005,
+          "p99": 130224.61548709
+        },
+        "send_lag_ms": {
+          "p50": 1.0250793586692453,
+          "max": 2.7241168303646646
+        },
+        "sent_rate": 0.20545100484320603,
+        "metrics_before": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940868.6740751
+        },
+        "metrics_after": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940868.6740751
+        },
+        "metrics_peak": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 28.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 1.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.3170485044147964,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940868.6740751
+        }
+      },
+      {
+        "rate": 0.5,
+        "completed": 40,
+        "duration_s": 206.49721159399996,
+        "request_throughput": 0.19370721614703998,
+        "output_token_throughput": 198.35618933456894,
+        "goodput_req_s": 0.0,
+        "slo_attainment": 0.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 2000.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 19765.544230975007,
+          "p50": 16762.945322500058,
+          "p90": 39614.21142500006,
+          "p95": 42009.7185525,
+          "p99": 42083.59239930002
+        },
+        "tpot_ms": {
+          "mean": 148.01883484198433,
+          "p50": 149.09938586852397,
+          "p90": 184.533541288954,
+          "p95": 189.6025551369013,
+          "p99": 192.64225926615825
+        },
+        "itl_ms": {
+          "mean": 148.01883484198436,
+          "p50": 103.09522800002924,
+          "p90": 109.36119750015223,
+          "p95": 111.0232595499838,
+          "p99": 1656.360429099875
+        },
+        "e2e_ms": {
+          "mean": 171188.812274325,
+          "p50": 166786.53625099992,
+          "p90": 194545.12039590007,
+          "p95": 197631.3829741999,
+          "p99": 200938.3224417999
+        },
+        "send_lag_ms": {
+          "p50": 1.2371405941138391,
+          "max": 2.5863272430655115
+        },
+        "sent_rate": 0.6330328104609396,
+        "metrics_before": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940868.6740751
+        },
+        "metrics_after": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940868.6740751
+        },
+        "metrics_peak": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 40.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 14.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 14.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.4917344120735929,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940868.6740751
+        }
+      },
+      {
+        "rate": 1.0,
+        "completed": 60,
+        "duration_s": 298.339656805,
+        "request_throughput": 0.2011130556445503,
+        "output_token_throughput": 205.9397689800195,
+        "goodput_req_s": 0.0,
+        "slo_attainment": 0.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 2000.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 44819.091507116646,
+          "p50": 48607.90193850005,
+          "p90": 77210.86283420002,
+          "p95": 80920.95885160014,
+          "p99": 84257.34250811985
+        },
+        "tpot_ms": {
+          "mean": 208.2070571850277,
+          "p50": 209.75305237145653,
+          "p90": 264.03176004770296,
+          "p95": 270.53559797693055,
+          "p99": 273.1511551507234
+        },
+        "itl_ms": {
+          "mean": 208.2070571850277,
+          "p50": 141.2045949999765,
+          "p90": 149.61848490004286,
+          "p95": 998.0024239001182,
+          "p99": 1653.0997737898974
+        },
+        "e2e_ms": {
+          "mean": 257814.9110074,
+          "p50": 263148.94624750013,
+          "p90": 280176.44049710006,
+          "p95": 282234.87029924995,
+          "p99": 282713.33019426995
+        },
+        "send_lag_ms": {
+          "p50": 1.2365000657936775,
+          "max": 2.184979736185255
+        },
+        "sent_rate": 0.7830087321603223,
+        "metrics_before": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940868.6740751
+        },
+        "metrics_after": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940868.6740751
+        },
+        "metrics_peak": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 60.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 29.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 29.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.7320782605313314,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940868.6740751
+        }
+      }
+    ],
+    "preemption_log_lines": 0,
+    "slo": {
+      "ttft_ms": 2000,
+      "tpot_ms": 50
+    }
+  },
+  "long_wall_s": 900.8,
+  "prefix": {
+    "prefix_on": {
+      "first_turn": {
+        "rate": 4.0,
+        "completed": 300,
+        "duration_s": 81.57811598500007,
+        "request_throughput": 3.677456832358835,
+        "output_token_throughput": 470.7144745419309,
+        "goodput_req_s": 0.7600077453541593,
+        "slo_attainment": 0.20666666666666667,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 310.7642768333305,
+          "p50": 283.439326000007,
+          "p90": 509.254798300049,
+          "p95": 587.879528000019,
+          "p99": 745.2936814401094
+        },
+        "tpot_ms": {
+          "mean": 60.11346175461941,
+          "p50": 59.51152157086657,
+          "p90": 76.25873529369997,
+          "p95": 83.48901825275739,
+          "p99": 89.02839746385783
+        },
+        "itl_ms": {
+          "mean": 60.1134617546194,
+          "p50": 37.45697799990921,
+          "p90": 142.92339959997662,
+          "p95": 150.6093548499848,
+          "p99": 263.904970380122
+        },
+        "e2e_ms": {
+          "mean": 7945.1739196699955,
+          "p50": 7887.582156500116,
+          "p90": 10138.564393200046,
+          "p95": 10952.124959100081,
+          "p99": 11601.311664019988
+        },
+        "send_lag_ms": {
+          "p50": 1.1421397483104556,
+          "max": 2.990334486298707
+        },
+        "sent_rate": 3.880341929052968
+      },
+      "follow_up": {
+        "rate": 4.0,
+        "completed": 300,
+        "duration_s": 80.55200981000007,
+        "request_throughput": 3.7243018604702365,
+        "output_token_throughput": 476.71063814019027,
+        "goodput_req_s": 3.7243018604702365,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 92.68112883666315,
+          "p50": 92.13831150009355,
+          "p90": 108.48302429992602,
+          "p95": 113.89690799992422,
+          "p99": 122.76951523988826
+        },
+        "tpot_ms": {
+          "mean": 30.85486681658783,
+          "p50": 30.11902941338619,
+          "p90": 35.120514546455645,
+          "p95": 35.34156850630069,
+          "p99": 35.522187319369515
+        },
+        "itl_ms": {
+          "mean": 30.854866816587833,
+          "p50": 31.145328999969024,
+          "p90": 38.935126700130226,
+          "p95": 41.091674999995575,
+          "p99": 42.772538319882194
+        },
+        "e2e_ms": {
+          "mean": 4011.2492145433175,
+          "p50": 3914.9495975000264,
+          "p90": 4561.900497299985,
+          "p95": 4586.951043549993,
+          "p99": 4611.733959389981
+        },
+        "send_lag_ms": {
+          "p50": 1.147497045863588,
+          "max": 2.846728823783451
+        },
+        "sent_rate": 3.8803444864372647
+      },
+      "metrics": {
+        "vllm:prefix_cache_queries_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 308804.0,
+        "vllm:prefix_cache_queries_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792941733.8587313,
+        "vllm:prefix_cache_hits_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 151216.0,
+        "vllm:prefix_cache_hits_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792941733.858752
+      },
+      "startup": [
+        "(APIServer pid=528) INFO 10-25 15:21:19 [api_utils.py:286] non-default args: {'model_tag': 'google/gemma-2b-it', 'model': 'google/gemma-2b-it', 'dtype': 'float16', 'max_model_len': 2048, 'enable_prefix_caching': True}",
+        "(APIServer pid=528) INFO 10-25 15:21:19 [model.py:2152] Using max model len 2048",
+        "), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+        "(EngineCore pid=550) INFO 10-25 15:21:39 [gpu_worker.py:518] Using V2 Model Runner",
+        "(EngineCore pid=550) INFO 10-25 15:21:42 [cuda.py:506] Using TRITON_ATTN attention backend out of potential backends: ['TRITON_ATTN', 'FLEX_ATTENTION'].",
+        "(EngineCore pid=550) INFO 10-25 15:21:51 [utils.py:347] Using LBNHC KV cache layout.",
+        "(EngineCore pid=550) INFO 10-25 15:22:02 [gpu_worker.py:759] Available KV cache memory: 7.84 GiB",
+        "ivalent to --gpu-memory-utilization=0.8988 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9412. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.",
+        "(EngineCore pid=550) INFO 10-25 15:22:02 [kv_cache_utils.py:2327] GPU KV cache size: 456,512 tokens, Maximum concurrency for 2,048 tokens per request: 222.91x",
+        "(EngineCore pid=550) INFO 10-25 15:22:10 [gpu_worker.py:971] CUDA graph pool memory: 0.16 GiB (actual), 0.31 GiB (estimated), difference: 0.15 GiB (90.4%).",
+        "s per-turn reminders) are merged into the leading system prompt. Each new one changes the prompt prefix, so the rest of the conversation misses the prefix cache. Pass a --chat-template that accepts non-leading system messages to avoid this.",
+        "(APIServer pid=528) INFO 10-25 15:22:26 [loggers.py:335] Engine 000: Avg prompt throughput: 1227.7 tokens/s, Avg generation throughput: 233.7 tokens/s, Running: 13 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.6%, Prefix cache hit rate: 0.0%",
+        "(APIServer pid=528) INFO 10-25 15:22:36 [loggers.py:335] Engine 000: Avg prompt throughput: 1940.2 tokens/s, Avg generation throughput: 406.5 tokens/s, Running: 29 reqs, Waiting: 0 reqs, GPU KV cache usage: 3.7%, Prefix cache hit rate: 0.0%",
+        "(APIServer pid=528) INFO 10-25 15:22:46 [loggers.py:335] Engine 000: Avg prompt throughput: 1406.1 tokens/s, Avg generation throughput: 489.2 tokens/s, Running: 9 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.2%, Prefix cache hit rate: 0.0%",
+        "(APIServer pid=528) INFO 10-25 15:22:56 [loggers.py:335] Engine 000: Avg prompt throughput: 2273.4 tokens/s, Avg generation throughput: 345.0 tokens/s, Running: 42 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.2%, Prefix cache hit rate: 0.0%",
+        "(APIServer pid=528) INFO 10-25 15:23:06 [loggers.py:335] Engine 000: Avg prompt throughput: 2212.6 tokens/s, Avg generation throughput: 552.0 tokens/s, Running: 40 reqs, Waiting: 0 reqs, GPU KV cache usage: 4.9%, Prefix cache hit rate: 0.0%",
+        "(APIServer pid=528) INFO 10-25 15:23:16 [loggers.py:335] Engine 000: Avg prompt throughput: 1868.3 tokens/s, Avg generation throughput: 660.6 tokens/s, Running: 25 reqs, Waiting: 0 reqs, GPU KV cache usage: 3.3%, Prefix cache hit rate: 0.0%",
+        "(APIServer pid=528) INFO 10-25 15:23:26 [loggers.py:335] Engine 000: Avg prompt throughput: 1935.6 tokens/s, Avg generation throughput: 450.3 tokens/s, Running: 27 reqs, Waiting: 0 reqs, GPU KV cache usage: 3.4%, Prefix cache hit rate: 0.1%",
+        "(APIServer pid=528) INFO 10-25 15:23:36 [loggers.py:335] Engine 000: Avg prompt throughput: 1974.1 tokens/s, Avg generation throughput: 541.3 tokens/s, Running: 29 reqs, Waiting: 0 reqs, GPU KV cache usage: 3.9%, Prefix cache hit rate: 0.1%",
+        "(APIServer pid=528) INFO 10-25 15:23:46 [loggers.py:335] Engine 000: Avg prompt throughput: 47.8 tokens/s, Avg generation throughput: 358.5 tokens/s, Running: 7 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.9%, Prefix cache hit rate: 7.6%",
+        "(APIServer pid=528) INFO 10-25 15:23:56 [loggers.py:335] Engine 000: Avg prompt throughput: 77.1 tokens/s, Avg generation throughput: 447.2 tokens/s, Running: 13 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.7%, Prefix cache hit rate: 17.2%",
+        "(APIServer pid=528) INFO 10-25 15:24:06 [loggers.py:335] Engine 000: Avg prompt throughput: 70.2 tokens/s, Avg generation throughput: 444.5 tokens/s, Running: 10 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.3%, Prefix cache hit rate: 23.9%",
+        "(APIServer pid=528) INFO 10-25 15:24:16 [loggers.py:335] Engine 000: Avg prompt throughput: 75.0 tokens/s, Avg generation throughput: 430.2 tokens/s, Running: 17 reqs, Waiting: 0 reqs, GPU KV cache usage: 2.2%, Prefix cache hit rate: 30.3%",
+        "(APIServer pid=528) INFO 10-25 15:24:26 [loggers.py:335] Engine 000: Avg prompt throughput: 94.5 tokens/s, Avg generation throughput: 558.2 tokens/s, Running: 25 reqs, Waiting: 0 reqs, GPU KV cache usage: 3.2%, Prefix cache hit rate: 37.0%",
+        "(APIServer pid=528) INFO 10-25 15:24:36 [loggers.py:335] Engine 000: Avg prompt throughput: 76.6 tokens/s, Avg generation throughput: 606.0 tokens/s, Running: 9 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.2%, Prefix cache hit rate: 41.3%",
+        "(APIServer pid=528) INFO 10-25 15:24:46 [loggers.py:335] Engine 000: Avg prompt throughput: 78.3 tokens/s, Avg generation throughput: 450.1 tokens/s, Running: 13 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.7%, Prefix cache hit rate: 45.1%",
+        "(APIServer pid=528) INFO 10-25 15:24:56 [loggers.py:335] Engine 000: Avg prompt throughput: 90.9 tokens/s, Avg generation throughput: 543.3 tokens/s, Running: 21 reqs, Waiting: 0 reqs, GPU KV cache usage: 2.8%, Prefix cache hit rate: 49.0%"
+      ]
+    },
+    "prefix_off": {
+      "first_turn": {
+        "rate": 4.0,
+        "completed": 300,
+        "duration_s": 81.56992519300024,
+        "request_throughput": 3.6778261018405822,
+        "output_token_throughput": 470.7617410355945,
+        "goodput_req_s": 0.7600840610470537,
+        "slo_attainment": 0.20666666666666667,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 305.754544180013,
+          "p50": 281.8395379999856,
+          "p90": 497.71419089993293,
+          "p95": 569.7043373500037,
+          "p99": 736.4374722500131
+        },
+        "tpot_ms": {
+          "mean": 60.017386808556346,
+          "p50": 59.6498676220491,
+          "p90": 76.1275932307091,
+          "p95": 83.26423636220557,
+          "p99": 88.75654103110168
+        },
+        "itl_ms": {
+          "mean": 60.01738680855634,
+          "p50": 37.52252100025544,
+          "p90": 143.5630405001575,
+          "p95": 149.82920329964605,
+          "p99": 260.7612738499802
+        },
+        "e2e_ms": {
+          "mean": 7927.9626688666685,
+          "p50": 7875.52118900021,
+          "p90": 10090.508757699945,
+          "p95": 10899.26057315015,
+          "p99": 11569.556455930164
+        },
+        "send_lag_ms": {
+          "p50": 1.173252320914031,
+          "max": 2.8215338217449926
+        },
+        "sent_rate": 3.880356638540678
+      },
+      "follow_up": {
+        "rate": 4.0,
+        "completed": 300,
+        "duration_s": 81.70871981100026,
+        "request_throughput": 3.671578757982348,
+        "output_token_throughput": 469.9620810217405,
+        "goodput_req_s": 0.611929792997058,
+        "slo_attainment": 0.16666666666666666,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 324.88088050000295,
+          "p50": 295.9618345000763,
+          "p90": 518.7863428998754,
+          "p95": 605.4625174499961,
+          "p99": 821.7826181098684
+        },
+        "tpot_ms": {
+          "mean": 63.69140037897645,
+          "p50": 64.29251978346564,
+          "p90": 81.19111798346525,
+          "p95": 87.9603528877957,
+          "p99": 93.53875187543633
+        },
+        "itl_ms": {
+          "mean": 63.691400378976454,
+          "p50": 38.809032000017396,
+          "p90": 149.5632448998549,
+          "p95": 157.1970595498442,
+          "p99": 301.44653795978684
+        },
+        "e2e_ms": {
+          "mean": 8413.688728630012,
+          "p50": 8404.415738000125,
+          "p90": 10639.058005700053,
+          "p95": 11523.554350500104,
+          "p99": 12210.768905349842
+        },
+        "send_lag_ms": {
+          "p50": 1.1517709243804575,
+          "max": 2.9358736857361123
+        },
+        "sent_rate": 3.880355577186896
+      },
+      "metrics": {
+        "vllm:prefix_cache_queries_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+        "vllm:prefix_cache_queries_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792941970.7283146,
+        "vllm:prefix_cache_hits_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+        "vllm:prefix_cache_hits_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792941970.7283368
+      },
+      "startup": [
+        "(APIServer pid=654) INFO 10-25 15:25:18 [api_utils.py:286] non-default args: {'model_tag': 'google/gemma-2b-it', 'model': 'google/gemma-2b-it', 'dtype': 'float16', 'max_model_len': 2048, 'enable_prefix_caching': False}",
+        "(APIServer pid=654) INFO 10-25 15:25:19 [model.py:2152] Using max model len 2048",
+        "), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+        "(EngineCore pid=674) INFO 10-25 15:25:39 [gpu_worker.py:518] Using V2 Model Runner",
+        "(EngineCore pid=674) INFO 10-25 15:25:42 [cuda.py:506] Using TRITON_ATTN attention backend out of potential backends: ['TRITON_ATTN', 'FLEX_ATTENTION'].",
+        "(EngineCore pid=674) INFO 10-25 15:25:50 [utils.py:347] Using LBNHC KV cache layout.",
+        "(EngineCore pid=674) INFO 10-25 15:26:00 [gpu_worker.py:759] Available KV cache memory: 7.84 GiB",
+        "ivalent to --gpu-memory-utilization=0.8988 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9412. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.",
+        "(EngineCore pid=674) INFO 10-25 15:26:00 [kv_cache_utils.py:2327] GPU KV cache size: 456,512 tokens, Maximum concurrency for 2,048 tokens per request: 222.91x",
+        "(EngineCore pid=674) INFO 10-25 15:26:07 [gpu_worker.py:971] CUDA graph pool memory: 0.16 GiB (actual), 0.31 GiB (estimated), difference: 0.15 GiB (90.4%).",
+        "s per-turn reminders) are merged into the leading system prompt. Each new one changes the prompt prefix, so the rest of the conversation misses the prefix cache. Pass a --chat-template that accepts non-leading system messages to avoid this.",
+        "(APIServer pid=654) INFO 10-25 15:26:23 [loggers.py:335] Engine 000: Avg prompt throughput: 1233.2 tokens/s, Avg generation throughput: 229.6 tokens/s, Running: 13 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.6%",
+        "(APIServer pid=654) INFO 10-25 15:26:33 [loggers.py:335] Engine 000: Avg prompt throughput: 1888.7 tokens/s, Avg generation throughput: 408.7 tokens/s, Running: 28 reqs, Waiting: 0 reqs, GPU KV cache usage: 3.6%",
+        "(APIServer pid=654) INFO 10-25 15:26:43 [loggers.py:335] Engine 000: Avg prompt throughput: 1457.7 tokens/s, Avg generation throughput: 490.2 tokens/s, Running: 9 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.2%",
+        "(APIServer pid=654) INFO 10-25 15:26:53 [loggers.py:335] Engine 000: Avg prompt throughput: 2273.3 tokens/s, Avg generation throughput: 348.0 tokens/s, Running: 42 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.2%",
+        "(APIServer pid=654) INFO 10-25 15:27:03 [loggers.py:335] Engine 000: Avg prompt throughput: 2161.0 tokens/s, Avg generation throughput: 546.2 tokens/s, Running: 41 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.1%",
+        "(APIServer pid=654) INFO 10-25 15:27:13 [loggers.py:335] Engine 000: Avg prompt throughput: 1919.5 tokens/s, Avg generation throughput: 660.8 tokens/s, Running: 25 reqs, Waiting: 0 reqs, GPU KV cache usage: 3.3%",
+        "(APIServer pid=654) INFO 10-25 15:27:23 [loggers.py:335] Engine 000: Avg prompt throughput: 1950.2 tokens/s, Avg generation throughput: 446.9 tokens/s, Running: 27 reqs, Waiting: 0 reqs, GPU KV cache usage: 3.4%",
+        "(APIServer pid=654) INFO 10-25 15:27:33 [loggers.py:335] Engine 000: Avg prompt throughput: 1974.1 tokens/s, Avg generation throughput: 544.1 tokens/s, Running: 29 reqs, Waiting: 0 reqs, GPU KV cache usage: 3.8%",
+        "(APIServer pid=654) INFO 10-25 15:27:43 [loggers.py:335] Engine 000: Avg prompt throughput: 1221.8 tokens/s, Avg generation throughput: 321.7 tokens/s, Running: 17 reqs, Waiting: 0 reqs, GPU KV cache usage: 2.3%",
+        "(APIServer pid=654) INFO 10-25 15:27:53 [loggers.py:335] Engine 000: Avg prompt throughput: 2009.5 tokens/s, Avg generation throughput: 371.8 tokens/s, Running: 31 reqs, Waiting: 0 reqs, GPU KV cache usage: 4.1%",
+        "(APIServer pid=654) INFO 10-25 15:28:03 [loggers.py:335] Engine 000: Avg prompt throughput: 1725.1 tokens/s, Avg generation throughput: 507.1 tokens/s, Running: 17 reqs, Waiting: 0 reqs, GPU KV cache usage: 2.2%",
+        "(APIServer pid=654) INFO 10-25 15:28:13 [loggers.py:335] Engine 000: Avg prompt throughput: 1945.7 tokens/s, Avg generation throughput: 357.5 tokens/s, Running: 36 reqs, Waiting: 0 reqs, GPU KV cache usage: 4.7%",
+        "(APIServer pid=654) INFO 10-25 15:28:23 [loggers.py:335] Engine 000: Avg prompt throughput: 2395.9 tokens/s, Avg generation throughput: 487.2 tokens/s, Running: 51 reqs, Waiting: 0 reqs, GPU KV cache usage: 6.6%",
+        "(APIServer pid=654) INFO 10-25 15:28:33 [loggers.py:335] Engine 000: Avg prompt throughput: 2034.1 tokens/s, Avg generation throughput: 661.6 tokens/s, Running: 38 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.1%",
+        "(APIServer pid=654) INFO 10-25 15:28:43 [loggers.py:335] Engine 000: Avg prompt throughput: 2018.2 tokens/s, Avg generation throughput: 480.3 tokens/s, Running: 34 reqs, Waiting: 0 reqs, GPU KV cache usage: 4.5%",
+        "(APIServer pid=654) INFO 10-25 15:28:53 [loggers.py:335] Engine 000: Avg prompt throughput: 2364.5 tokens/s, Avg generation throughput: 442.2 tokens/s, Running: 45 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.8%"
+      ]
+    }
+  },
+  "prefix_wall_s": 478.9,
+  "budget": {
+    "budget_512": {
+      "rate": 8,
+      "result": {
+        "rate": 8.0,
+        "completed": 320,
+        "duration_s": 58.617560609000066,
+        "request_throughput": 5.459114925210102,
+        "output_token_throughput": 698.766710426893,
+        "goodput_req_s": 0.0,
+        "slo_attainment": 0.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 4567.766405540621,
+          "p50": 3559.2104859999836,
+          "p90": 10642.712694099693,
+          "p95": 11031.875529949593,
+          "p99": 11911.150720510028
+        },
+        "tpot_ms": {
+          "mean": 120.26500741786421,
+          "p50": 132.68337601181247,
+          "p90": 139.28128621417443,
+          "p95": 139.57003627126184,
+          "p99": 139.6825579667739
+        },
+        "itl_ms": {
+          "mean": 120.26500741786421,
+          "p50": 136.2636825001573,
+          "p90": 143.5142714000449,
+          "p95": 144.78463630032365,
+          "p99": 146.99507806003567
+        },
+        "e2e_ms": {
+          "mean": 19841.422347609376,
+          "p50": 19783.922758499786,
+          "p90": 23796.413314199755,
+          "p95": 24395.213523750204,
+          "p99": 25106.69762439993
+        },
+        "send_lag_ms": {
+          "p50": 1.1687664018289468,
+          "max": 2.7104599727074685
+        },
+        "sent_rate": 7.789677826057148
+      }
+    },
+    "budget_8192": {
+      "rate": 8,
+      "result": {
+        "rate": 8.0,
+        "completed": 320,
+        "duration_s": 60.72966887700022,
+        "request_throughput": 5.269253165995635,
+        "output_token_throughput": 674.4644052474413,
+        "goodput_req_s": 0.0,
+        "slo_attainment": 0.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 2700.2359095593933,
+          "p50": 1952.5971520001804,
+          "p90": 8223.79675719995,
+          "p95": 9490.417648250219,
+          "p99": 10325.443460219994
+        },
+        "tpot_ms": {
+          "mean": 239.1831762957675,
+          "p50": 255.78346806299294,
+          "p90": 318.6871128480307,
+          "p95": 321.65715667322974,
+          "p99": 325.4097267088178
+        },
+        "itl_ms": {
+          "mean": 239.1831762957675,
+          "p50": 127.93216700015364,
+          "p90": 519.8520048003502,
+          "p95": 748.5166927000137,
+          "p99": 1658.827064019738
+        },
+        "e2e_ms": {
+          "mean": 33076.49929912186,
+          "p50": 34725.26548149995,
+          "p90": 41251.504889899705,
+          "p95": 41751.505540299666,
+          "p99": 41947.79493814998
+        },
+        "send_lag_ms": {
+          "p50": 1.198524260631828,
+          "max": 3.161843637119688
+        },
+        "sent_rate": 7.789862943309644
+      }
+    }
+  },
+  "budget_wall_s": 380.8,
+  "spec": {
+    "no_spec": {
+      "runs": {
+        "0.25": {
+          "rate": 0.25,
+          "completed": 30,
+          "duration_s": 143.453814125,
+          "request_throughput": 0.2091265414097612,
+          "output_token_throughput": 26.768197300449433,
+          "goodput_req_s": 0.2091265414097612,
+          "slo_attainment": 1.0,
+          "failed": 0,
+          "slo": {
+            "ttft_ms": 500.0,
+            "tpot_ms": 50.0
+          },
+          "text_chunks_per_token": 1.0,
+          "ttft_ms": {
+            "mean": 182.82017566668097,
+            "p50": 179.38052150020667,
+            "p90": 231.28436129977672,
+            "p95": 232.09483765024288,
+            "p99": 232.19441010009632
+          },
+          "tpot_ms": {
+            "mean": 22.089469178740192,
+            "p50": 21.91353245669191,
+            "p90": 23.099958185828186,
+            "p95": 23.414968346455716,
+            "p99": 24.049661571022884
+          },
+          "itl_ms": {
+            "mean": 22.089469178740192,
+            "p50": 21.38838400037457,
+            "p90": 22.82479629993759,
+            "p95": 23.029764700095257,
+            "p99": 23.687153269661394
+          },
+          "e2e_ms": {
+            "mean": 2988.182761366685,
+            "p50": 2950.4661875000693,
+            "p90": 3141.4031658002386,
+            "p95": 3145.9819615501146,
+            "p99": 3189.0457020198983
+          },
+          "send_lag_ms": {
+            "p50": 1.1361272524510468,
+            "max": 2.896102126200617
+          },
+          "sent_rate": 0.2063480265515973
+        },
+        "8": {
+          "rate": 8.0,
+          "completed": 320,
+          "duration_s": 59.89064757899996,
+          "request_throughput": 5.3430712963638864,
+          "output_token_throughput": 683.9131259345775,
+          "goodput_req_s": 0.0,
+          "slo_attainment": 0.0,
+          "failed": 0,
+          "slo": {
+            "ttft_ms": 500.0,
+            "tpot_ms": 50.0
+          },
+          "text_chunks_per_token": 1.0,
+          "ttft_ms": {
+            "mean": 2467.865658850002,
+            "p50": 1902.4671349998243,
+            "p90": 6529.169635499701,
+            "p95": 7552.162758350142,
+            "p99": 8509.864932990073
+          },
+          "tpot_ms": {
+            "mean": 229.34294254271646,
+            "p50": 240.832534590553,
+            "p90": 305.8138475299225,
+            "p95": 308.6318996366137,
+            "p99": 313.6396810259818
+          },
+          "itl_ms": {
+            "mean": 229.34294254271646,
+            "p50": 131.5099140001621,
+            "p90": 510.95787420017587,
+            "p95": 525.9630607999953,
+            "p99": 529.1501339200704
+          },
+          "e2e_ms": {
+            "mean": 31594.41936177499,
+            "p50": 33021.39340600002,
+            "p90": 39445.5934916,
+            "p95": 40088.847087450275,
+            "p99": 40385.705969680224
+          },
+          "send_lag_ms": {
+            "p50": 1.1735019700349625,
+            "max": 2.940986183652683
+          },
+          "sent_rate": 7.789751879016615
+        }
+      },
+      "metrics": {},
+      "startup": [
+        "(APIServer pid=1129) INFO 10-25 15:35:37 [api_utils.py:286] non-default args: {'model_tag': 'google/gemma-2b-it', 'model': 'google/gemma-2b-it', 'dtype': 'float16', 'max_model_len': 2048, 'enable_prefix_caching': False}",
+        "(APIServer pid=1129) INFO 10-25 15:35:38 [model.py:2152] Using max model len 2048",
+        "), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+        "(EngineCore pid=1151) INFO 10-25 15:35:59 [gpu_worker.py:518] Using V2 Model Runner",
+        "(EngineCore pid=1151) INFO 10-25 15:36:02 [cuda.py:506] Using TRITON_ATTN attention backend out of potential backends: ['TRITON_ATTN', 'FLEX_ATTENTION'].",
+        "(EngineCore pid=1151) INFO 10-25 15:36:11 [utils.py:347] Using LBNHC KV cache layout.",
+        "(EngineCore pid=1151) INFO 10-25 15:36:21 [gpu_worker.py:759] Available KV cache memory: 7.84 GiB",
+        "ivalent to --gpu-memory-utilization=0.8988 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9412. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.",
+        "(EngineCore pid=1151) INFO 10-25 15:36:21 [kv_cache_utils.py:2327] GPU KV cache size: 456,512 tokens, Maximum concurrency for 2,048 tokens per request: 222.91x",
+        "(EngineCore pid=1151) INFO 10-25 15:36:28 [gpu_worker.py:971] CUDA graph pool memory: 0.16 GiB (actual), 0.31 GiB (estimated), difference: 0.15 GiB (90.4%).",
+        "s per-turn reminders) are merged into the leading system prompt. Each new one changes the prompt prefix, so the rest of the conversation misses the prefix cache. Pass a --chat-template that accepts non-leading system messages to avoid this.",
+        "(APIServer pid=1129) INFO 10-25 15:36:44 [loggers.py:335] Engine 000: Avg prompt throughput: 394.5 tokens/s, Avg generation throughput: 91.0 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.4%",
+        "(APIServer pid=1129) INFO 10-25 15:36:54 [loggers.py:335] Engine 000: Avg prompt throughput: 99.7 tokens/s, Avg generation throughput: 29.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+        "(APIServer pid=1129) INFO 10-25 15:37:04 [loggers.py:335] Engine 000: Avg prompt throughput: 142.8 tokens/s, Avg generation throughput: 41.8 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%",
+        "(APIServer pid=1129) INFO 10-25 15:37:14 [loggers.py:335] Engine 000: Avg prompt throughput: 153.9 tokens/s, Avg generation throughput: 34.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+        "(APIServer pid=1129) INFO 10-25 15:37:24 [loggers.py:335] Engine 000: Avg prompt throughput: 153.9 tokens/s, Avg generation throughput: 49.1 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1129) INFO 10-25 15:37:34 [loggers.py:335] Engine 000: Avg prompt throughput: 102.6 tokens/s, Avg generation throughput: 15.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+        "(APIServer pid=1129) INFO 10-25 15:37:44 [loggers.py:335] Engine 000: Avg prompt throughput: 102.6 tokens/s, Avg generation throughput: 35.5 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1129) INFO 10-25 15:37:54 [loggers.py:335] Engine 000: Avg prompt throughput: 98.9 tokens/s, Avg generation throughput: 25.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1129) INFO 10-25 15:38:04 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 12.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1129) INFO 10-25 15:38:14 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 12.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1129) INFO 10-25 15:38:24 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 12.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1129) INFO 10-25 15:38:34 [loggers.py:335] Engine 000: Avg prompt throughput: 153.9 tokens/s, Avg generation throughput: 26.0 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+        "(APIServer pid=1129) INFO 10-25 15:38:44 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 16.6 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+        "(APIServer pid=1129) INFO 10-25 15:38:54 [loggers.py:335] Engine 000: Avg prompt throughput: 190.0 tokens/s, Avg generation throughput: 51.9 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+        "(APIServer pid=1129) INFO 10-25 15:39:04 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 20.7 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1129) INFO 10-25 15:39:14 [loggers.py:335] Engine 000: Avg prompt throughput: 1454.7 tokens/s, Avg generation throughput: 82.2 tokens/s, Running: 29 reqs, Waiting: 0 reqs, GPU KV cache usage: 3.4%",
+        "(APIServer pid=1129) INFO 10-25 15:39:24 [loggers.py:335] Engine 000: Avg prompt throughput: 3378.6 tokens/s, Avg generation throughput: 391.6 tokens/s, Running: 95 reqs, Waiting: 0 reqs, GPU KV cache usage: 11.7%",
+        "(APIServer pid=1129) INFO 10-25 15:39:34 [loggers.py:335] Engine 000: Avg prompt throughput: 3497.7 tokens/s, Avg generation throughput: 346.2 tokens/s, Running: 162 reqs, Waiting: 7 reqs, GPU KV cache usage: 19.7%",
+        "(APIServer pid=1129) INFO 10-25 15:39:44 [loggers.py:335] Engine 000: Avg prompt throughput: 3742.3 tokens/s, Avg generation throughput: 375.6 tokens/s, Running: 222 reqs, Waiting: 13 reqs, GPU KV cache usage: 27.0%",
+        "(APIServer pid=1129) INFO 10-25 15:39:54 [loggers.py:335] Engine 000: Avg prompt throughput: 2703.3 tokens/s, Avg generation throughput: 798.0 tokens/s, Running: 255 reqs, Waiting: 27 reqs, GPU KV cache usage: 32.0%",
+        "(APIServer pid=1129) INFO 10-25 15:40:04 [loggers.py:335] Engine 000: Avg prompt throughput: 1457.5 tokens/s, Avg generation throughput: 1337.5 tokens/s, Running: 218 reqs, Waiting: 0 reqs, GPU KV cache usage: 29.0%"
+      ]
+    },
+    "ngram": {
+      "runs": {
+        "0.25": {
+          "rate": 0.25,
+          "completed": 30,
+          "duration_s": 142.1549924279998,
+          "request_throughput": 0.21103725931535416,
+          "output_token_throughput": 27.012769192365333,
+          "goodput_req_s": 0.21103725931535416,
+          "slo_attainment": 1.0,
+          "failed": 0,
+          "slo": {
+            "ttft_ms": 500.0,
+            "tpot_ms": 50.0
+          },
+          "text_chunks_per_token": 0.35052083333333334,
+          "ttft_ms": {
+            "mean": 176.67190359995098,
+            "p50": 189.26188299997193,
+            "p90": 230.72694980010056,
+            "p95": 232.09415665014603,
+            "p99": 236.07400819013947
+          },
+          "tpot_ms": {
+            "mean": 10.462486508399385,
+            "p50": 10.515952188977574,
+            "p90": 11.806105648032268,
+            "p95": 12.163168295275117,
+            "p99": 12.749188602836218
+          },
+          "itl_ms": {
+            "mean": 30.290329481004296,
+            "p50": 29.72010350003984,
+            "p90": 30.7369889999336,
+            "p95": 31.65055225008473,
+            "p99": 36.039239799970325
+          },
+          "e2e_ms": {
+            "mean": 1505.4076901666729,
+            "p50": 1506.7070174998207,
+            "p90": 1705.1068114002646,
+            "p95": 1722.3299310999437,
+            "p99": 1756.7606387401156
+          },
+          "send_lag_ms": {
+            "p50": 1.1793146167349278,
+            "max": 2.2884268743723624
+          },
+          "sent_rate": 0.20634680460770652
+        },
+        "8": {
+          "rate": 8.0,
+          "completed": 320,
+          "duration_s": 63.76323159000003,
+          "request_throughput": 5.018566217873209,
+          "output_token_throughput": 642.3764758877708,
+          "goodput_req_s": 0.0,
+          "slo_attainment": 0.0,
+          "failed": 0,
+          "slo": {
+            "ttft_ms": 500.0,
+            "tpot_ms": 50.0
+          },
+          "text_chunks_per_token": 0.3486572265625,
+          "ttft_ms": {
+            "mean": 6201.327652875011,
+            "p50": 4533.576390500002,
+            "p90": 14690.974522199947,
+            "p95": 15561.453756699984,
+            "p99": 16712.132684489963
+          },
+          "tpot_ms": {
+            "mean": 151.85063493427657,
+            "p50": 166.95984442913496,
+            "p90": 201.82527662126216,
+            "p95": 212.38069175669415,
+            "p99": 252.37186943102517
+          },
+          "itl_ms": {
+            "mean": 442.03207533335717,
+            "p50": 543.9073070001541,
+            "p90": 559.3810989998929,
+            "p95": 562.7065859998766,
+            "p99": 571.4236631999484
+          },
+          "e2e_ms": {
+            "mean": 25486.358289528136,
+            "p50": 25859.29323549976,
+            "p90": 31814.66461590003,
+            "p95": 32824.47627874965,
+            "p99": 33477.73586679016
+          },
+          "send_lag_ms": {
+            "p50": 1.1487796697000618,
+            "max": 2.9801096372672475
+          },
+          "sent_rate": 7.789607623846776
+        }
+      },
+      "metrics": {
+        "vllm:spec_decode_num_drafts_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 15691.0,
+        "vllm:spec_decode_num_drafts_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792942936.2864652,
+        "vllm:spec_decode_num_draft_tokens_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 62764.0,
+        "vllm:spec_decode_num_draft_tokens_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792942936.2864997,
+        "vllm:spec_decode_num_accepted_tokens_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 30762.0,
+        "vllm:spec_decode_num_accepted_tokens_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792942936.2865255,
+        "vllm:spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"google/gemma-2b-it\",position=\"0\"}": 7942.0,
+        "vllm:spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"google/gemma-2b-it\",position=\"1\"}": 7763.0,
+        "vllm:spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"google/gemma-2b-it\",position=\"2\"}": 7621.0,
+        "vllm:spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"google/gemma-2b-it\",position=\"3\"}": 7436.0,
+        "vllm:spec_decode_num_accepted_tokens_per_pos_created{engine=\"0\",model_name=\"google/gemma-2b-it\",position=\"0\"}": 1792942936.2865608,
+        "vllm:spec_decode_num_accepted_tokens_per_pos_created{engine=\"0\",model_name=\"google/gemma-2b-it\",position=\"1\"}": 1792942936.2865708,
+        "vllm:spec_decode_num_accepted_tokens_per_pos_created{engine=\"0\",model_name=\"google/gemma-2b-it\",position=\"2\"}": 1792942936.2865794,
+        "vllm:spec_decode_num_accepted_tokens_per_pos_created{engine=\"0\",model_name=\"google/gemma-2b-it\",position=\"3\"}": 1792942936.2865877
+      },
+      "startup": [
+        "/gemma-2b-it', 'model': 'google/gemma-2b-it', 'dtype': 'float16', 'max_model_len': 2048, 'enable_prefix_caching': False, 'speculative_config': {'method': 'ngram', 'num_speculative_tokens': 4, 'prompt_lookup_min': 2, 'prompt_lookup_max': 5}}",
+        "(APIServer pid=1257) INFO 10-25 15:40:29 [model.py:2152] Using max model len 2048",
+        "duled_tokens is set to 2048 based on the speculative decoding settings. This may lead to suboptimal performance. Consider increasing max_num_batched_tokens to accommodate the additional draft token slots, or decrease num_speculative_tokens.",
+        "), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+        "(EngineCore pid=1279) INFO 10-25 15:40:50 [gpu_worker.py:518] Using V2 Model Runner",
+        "(EngineCore pid=1279) INFO 10-25 15:40:53 [cuda.py:506] Using TRITON_ATTN attention backend out of potential backends: ['TRITON_ATTN', 'FLEX_ATTENTION'].",
+        "(EngineCore pid=1279) INFO 10-25 15:41:02 [utils.py:347] Using LBNHC KV cache layout.",
+        "(EngineCore pid=1279) INFO 10-25 15:41:08 [backends.py:1104] [backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/9bbabdd80c/rank_0_0/backbone for vLLM's torch.compile",
+        "(EngineCore pid=1279) INFO 10-25 15:41:16 [backends.py:398] [backbone] Compiling a graph for compile range (1, 2048) takes 7.73 s",
+        "(EngineCore pid=1279) INFO 10-25 15:41:33 [gpu_worker.py:759] Available KV cache memory: 6.98 GiB",
+        "ivalent to --gpu-memory-utilization=0.8949 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9451. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.",
+        "(EngineCore pid=1279) INFO 10-25 15:41:33 [kv_cache_utils.py:2327] GPU KV cache size: 406,464 tokens, Maximum concurrency for 2,048 tokens per request: 198.47x",
+        "(EngineCore pid=1279) INFO 10-25 15:42:13 [gpu_worker.py:971] CUDA graph pool memory: 0.32 GiB (actual), 0.37 GiB (estimated), difference: 0.05 GiB (14.7%).",
+        "duled_tokens is set to 2048 based on the speculative decoding settings. This may lead to suboptimal performance. Consider increasing max_num_batched_tokens to accommodate the additional draft token slots, or decrease num_speculative_tokens.",
+        "s per-turn reminders) are merged into the leading system prompt. Each new one changes the prompt prefix, so the rest of the conversation misses the prefix cache. Pass a --chat-template that accepts non-leading system messages to avoid this.",
+        "(APIServer pid=1257) INFO 10-25 15:42:28 [loggers.py:335] Engine 000: Avg prompt throughput: 391.2 tokens/s, Avg generation throughput: 93.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+        "(APIServer pid=1257) INFO 10-25 15:42:38 [loggers.py:335] Engine 000: Avg prompt throughput: 99.6 tokens/s, Avg generation throughput: 31.6 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+        "(APIServer pid=1257) INFO 10-25 15:42:48 [loggers.py:335] Engine 000: Avg prompt throughput: 142.8 tokens/s, Avg generation throughput: 41.9 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1257) INFO 10-25 15:42:58 [loggers.py:335] Engine 000: Avg prompt throughput: 153.9 tokens/s, Avg generation throughput: 35.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.2%",
+        "(APIServer pid=1257) INFO 10-25 15:43:08 [loggers.py:335] Engine 000: Avg prompt throughput: 153.9 tokens/s, Avg generation throughput: 41.5 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1257) INFO 10-25 15:43:18 [loggers.py:335] Engine 000: Avg prompt throughput: 153.9 tokens/s, Avg generation throughput: 25.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+        "(APIServer pid=1257) INFO 10-25 15:43:28 [loggers.py:335] Engine 000: Avg prompt throughput: 102.6 tokens/s, Avg generation throughput: 28.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+        "(APIServer pid=1257) INFO 10-25 15:43:38 [loggers.py:335] Engine 000: Avg prompt throughput: 47.6 tokens/s, Avg generation throughput: 22.7 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1257) INFO 10-25 15:43:48 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 12.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1257) INFO 10-25 15:43:58 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 12.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1257) INFO 10-25 15:44:08 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 12.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1257) INFO 10-25 15:44:18 [loggers.py:335] Engine 000: Avg prompt throughput: 153.9 tokens/s, Avg generation throughput: 29.6 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+        "(APIServer pid=1257) INFO 10-25 15:44:28 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 21.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1257) INFO 10-25 15:44:38 [loggers.py:335] Engine 000: Avg prompt throughput: 190.0 tokens/s, Avg generation throughput: 51.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1257) INFO 10-25 15:44:48 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 12.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1257) INFO 10-25 15:44:58 [loggers.py:335] Engine 000: Avg prompt throughput: 2018.8 tokens/s, Avg generation throughput: 156.0 tokens/s, Running: 38 reqs, Waiting: 0 reqs, GPU KV cache usage: 5.1%",
+        "(APIServer pid=1257) INFO 10-25 15:45:08 [loggers.py:335] Engine 000: Avg prompt throughput: 3324.1 tokens/s, Avg generation throughput: 350.2 tokens/s, Running: 89 reqs, Waiting: 1 reqs, GPU KV cache usage: 11.8%",
+        "(APIServer pid=1257) INFO 10-25 15:45:18 [loggers.py:335] Engine 000: Avg prompt throughput: 2733.7 tokens/s, Avg generation throughput: 481.0 tokens/s, Running: 124 reqs, Waiting: 36 reqs, GPU KV cache usage: 16.9%",
+        "(APIServer pid=1257) INFO 10-25 15:45:28 [loggers.py:335] Engine 000: Avg prompt throughput: 2530.2 tokens/s, Avg generation throughput: 679.3 tokens/s, Running: 119 reqs, Waiting: 60 reqs, GPU KV cache usage: 16.2%",
+        "(APIServer pid=1257) INFO 10-25 15:45:38 [loggers.py:335] Engine 000: Avg prompt throughput: 2591.8 tokens/s, Avg generation throughput: 640.6 tokens/s, Running: 125 reqs, Waiting: 59 reqs, GPU KV cache usage: 17.1%",
+        "(APIServer pid=1257) INFO 10-25 15:45:49 [loggers.py:335] Engine 000: Avg prompt throughput: 2691.8 tokens/s, Avg generation throughput: 725.3 tokens/s, Running: 124 reqs, Waiting: 6 reqs, GPU KV cache usage: 17.1%"
+      ]
+    }
+  },
+  "spec_wall_s": 638.1
+}

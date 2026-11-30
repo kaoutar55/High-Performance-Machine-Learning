@@ -1,0 +1,963 @@
+{
+ "E0": {
+  "accuracy": 56.203007518796994,
+  "task_p50_s": 4.646140098571777,
+  "task_p95_s": 11.667754888534546,
+  "steps": 1.0,
+  "hit_rate": 5.218020949862708,
+  "goodput": 1.0,
+  "visual_tokens": null,
+  "images_per_task": 3,
+  "cost_per_task": 0.0010972222222222223
+ },
+ "E1": {
+  "accuracy": 43.984962406015036,
+  "task_p50_s": 4.430120825767517,
+  "task_p95_s": 11.224971961975102,
+  "steps": 3.968283582089552,
+  "hit_rate": 0.50655615124843,
+  "goodput": 1.0,
+  "visual_tokens": null,
+  "images_per_task": 1.896421845574388,
+  "cost_per_task": 0.0010972222222222223
+ },
+ "E2": {
+  "accuracy": 45.65619223659889,
+  "task_p50_s": 4.876166820526123,
+  "task_p95_s": 11.468618595600132,
+  "steps": 3.978240302743614,
+  "hit_rate": 60.9264536843661,
+  "goodput": 2.0,
+  "visual_tokens": null,
+  "images_per_task": 1.8135593220338984,
+  "cost_per_task": 0.0005486111111111112
+ },
+ "E3": {
+  "accuracy": 41.437728937728934,
+  "task_p50_s": 3.9456653594970703,
+  "task_p95_s": 8.179524016380308,
+  "steps": 4.176279069767442,
+  "hit_rate": 70.46655316705092,
+  "goodput": 4.0,
+  "visual_tokens": null,
+  "images_per_task": 2.1011904761904763,
+  "cost_per_task": 0.0002743055555555556
+ },
+ "E4": {
+  "accuracy": 41.58139534883721,
+  "task_p50_s": 3.9447563886642456,
+  "task_p95_s": 8.216564965248107,
+  "steps": 4.173488372093023,
+  "hit_rate": 70.59948826667329,
+  "goodput": 4.0,
+  "visual_tokens": null,
+  "images_per_task": 2.092032967032967,
+  "cost_per_task": 0.0002743055555555556
+ },
+ "E5": {
+  "accuracy": 43.26274144752153,
+  "task_p50_s": 8.204482078552246,
+  "task_p95_s": 17.252585744857786,
+  "steps": 4.220615671641791,
+  "hit_rate": 71.82413210654602,
+  "goodput": 8.0,
+  "visual_tokens": null,
+  "images_per_task": 2.029505220154335,
+  "cost_per_task": 0.0001371527777777778
+ },
+ "E6": {
+  "accuracy": 44.54887218045113,
+  "task_p50_s": 1.4074530601501465,
+  "task_p95_s": 2.8155823349952698,
+  "steps": 4.219924812030075,
+  "hit_rate": 72.51562259916308,
+  "goodput": 1.0,
+  "visual_tokens": null,
+  "images_per_task": 2.013157894736842,
+  "cost_per_task": 0.0010972222222222223
+ },
+ "E7": {
+  "accuracy": 42.72685818513452,
+  "task_p50_s": 3.0088298320770264,
+  "task_p95_s": 6.003766632080078,
+  "steps": 4.226046511627907,
+  "hit_rate": 71.00685628410449,
+  "goodput": 4.0,
+  "visual_tokens": null,
+  "images_per_task": 2.0548837209302326,
+  "cost_per_task": 0.0002743055555555556
+ },
+ "R0": {
+  "text_ndcg10": 48.26899979527572,
+  "page_ndcg10": 69.52153872331296,
+  "hybrid_ndcg10": 60.2817199953424,
+  "page4bit_ndcg10": 69.34328846985585,
+  "text_recall5": 40.70106227517633,
+  "page_recall5": 60.23083889434453,
+  "hybrid_recall5": 51.95141219246794,
+  "page4bit_recall5": 60.116601615461676,
+  "hybrid4bit_ndcg10": 60.01099439197243,
+  "n_queries": 842,
+  "pages": 5412,
+  "env": {
+   "utc": "2026-11-23T03:34:10Z",
+   "gpus_nvidia_smi": [
+    "nvidia-smi failed: FileNotFoundError(2, 'No such file or directory')"
+   ],
+   "python": "3.11.18",
+   "packages": {
+    "vllm": "0.33.0",
+    "torch": "2.14.0",
+    "transformers": "5.20.2",
+    "huggingface_hub": "2.4.0",
+    "openai": "3.56.0",
+    "flashinfer-python": "0.7.2.post1"
+   },
+   "torch_cuda": "13.0",
+   "cudnn": 92400,
+   "nccl": null,
+   "exp": "R0"
+  }
+ },
+ "E8": {
+  "rr_hit_rate": 53.1,
+  "affinity_hit_rate": 70.7,
+  "prefix_hit_rate": 82.6,
+  "rr_p95_s": 4.76,
+  "affinity_p95_s": 4.49,
+  "prefix_p95_s": 4.18,
+  "headline_rate_tasks_per_s": 8.0,
+  "replicas": 4,
+  "note": "Headline values: 4 replicas at 8 tasks/s, the highest tested load at which every policy met the task objective (>= 90% within 20 s). At 16 tasks/s all policies met it for 68-70% of tasks; 32 tasks/s is overload. Single replica (E7) hit rate 71%. One retriever on GPU 0 serves all replicas.",
+  "grid": {
+   "4": {
+    "round_robin": {
+     "8.0": {
+      "tasks": 4289,
+      "hit": 53.1,
+      "p50": 2.54,
+      "p95": 4.76,
+      "met": 1.0
+     },
+     "16.0": {
+      "tasks": 8654,
+      "hit": 52.6,
+      "p50": 15.72,
+      "p95": 34.78,
+      "met": 0.682
+     },
+     "32.0": {
+      "tasks": 17426,
+      "hit": 51.1,
+      "p50": 199.35,
+      "p95": 325.74,
+      "met": 0.017
+     }
+    },
+    "affinity": {
+     "8.0": {
+      "tasks": 4289,
+      "hit": 70.7,
+      "p50": 2.49,
+      "p95": 4.49,
+      "met": 1.0
+     },
+     "16.0": {
+      "tasks": 8654,
+      "hit": 70.9,
+      "p50": 15.83,
+      "p95": 29.98,
+      "met": 0.692
+     },
+     "32.0": {
+      "tasks": 17426,
+      "hit": 60.2,
+      "p50": 181.4,
+      "p95": 310.38,
+      "met": 0.018
+     }
+    },
+    "prefix": {
+     "8.0": {
+      "tasks": 4289,
+      "hit": 82.6,
+      "p50": 2.37,
+      "p95": 4.18,
+      "met": 1.0
+     },
+     "16.0": {
+      "tasks": 8654,
+      "hit": 82.5,
+      "p50": 16.22,
+      "p95": 33.14,
+      "met": 0.699
+     },
+     "32.0": {
+      "tasks": 17426,
+      "hit": 79.3,
+      "p50": 168.14,
+      "p95": 306.96,
+      "met": 0.01
+     }
+    }
+   },
+   "2": {
+    "round_robin": {
+     "4.0": {
+      "tasks": 2193,
+      "hit": 59.5,
+      "p50": 2.26,
+      "p95": 4.23,
+      "met": 1.0
+     },
+     "8.0": {
+      "tasks": 4289,
+      "hit": 59.6,
+      "p50": 3.65,
+      "p95": 7.43,
+      "met": 1.0
+     },
+     "16.0": {
+      "tasks": 8654,
+      "hit": 48.4,
+      "p50": 149.53,
+      "p95": 415.47,
+      "met": 0.082
+     }
+    },
+    "affinity": {
+     "4.0": {
+      "tasks": 2193,
+      "hit": 70.6,
+      "p50": 2.16,
+      "p95": 3.93,
+      "met": 1.0
+     },
+     "8.0": {
+      "tasks": 4289,
+      "hit": 70.5,
+      "p50": 3.0,
+      "p95": 5.74,
+      "met": 1.0
+     },
+     "16.0": {
+      "tasks": 8654,
+      "hit": 45.8,
+      "p50": 161.3,
+      "p95": 325.12,
+      "met": 0.011
+     }
+    },
+    "prefix": {
+     "4.0": {
+      "tasks": 2193,
+      "hit": 74.4,
+      "p50": 2.12,
+      "p95": 3.8,
+      "met": 1.0
+     },
+     "8.0": {
+      "tasks": 4289,
+      "hit": 74.8,
+      "p50": 2.86,
+      "p95": 5.58,
+      "met": 1.0
+     },
+     "16.0": {
+      "tasks": 8654,
+      "hit": 66.0,
+      "p50": 34.87,
+      "p95": 73.98,
+      "met": 0.127
+     }
+    }
+   }
+  },
+  "repeats": 1,
+  "duration_s": 600,
+  "env": {
+   "utc": "2026-11-22T16:52:34Z",
+   "gpus_nvidia_smi": [
+    "nvidia-smi failed: FileNotFoundError(2, 'No such file or directory')"
+   ],
+   "python": "3.9.25",
+   "packages": {},
+   "exp": "E8"
+  }
+ },
+ "E9": {
+  "L40S": 0.0005416666666666666,
+  "A100": 0.0006944444444444445,
+  "H100": 0.0002743055555555556,
+  "goodput_tasks_per_s": {
+   "L40S": 1.0,
+   "A100": 1.0,
+   "H100": 4.0
+  },
+  "price_usd_per_h": {
+   "L40S": 1.95,
+   "A100": 2.5,
+   "H100": 3.95
+  },
+  "gpus": {
+   "L40S": "NVIDIA L40S (46,068 MiB, 350 W), Modal",
+   "A100": "NVIDIA A100-SXM4-80GB (400 W), Modal",
+   "H100": "NVIDIA H100 80GB HBM3 (SXM, 700 W)"
+  },
+  "share_met_by_rate": {
+   "L40S": {
+    "0.5": 1.0,
+    "1.0": 0.985,
+    "2.0": 0.084
+   },
+   "A100": {
+    "0.5": 1.0,
+    "1.0": 0.988,
+    "2.0": 0.528
+   }
+  },
+  "p50_p95_s_at_goodput": {
+   "L40S": [
+    7.48,
+    15.29
+   ],
+   "A100": [
+    5.36,
+    13.52
+   ],
+   "H100": [
+    3.01,
+    6.0
+   ]
+  },
+  "note": "E7 configuration (FP8 generator, 4-bit page retriever on the same GPU). L40S: the E7 setting gpu-memory-utilization 0.80 does not fit next to the retriever (36.2 of 47.4 GiB free; 37.9 needed), so it runs at 0.70. L40S and A100: 1 repeat per rate (0.5, 1, 2 tasks/s); H100: 3 repeats (from E7). Cost per task at goodput, Modal list prices, utilization 1.0."
+ },
+ "R1": {
+  "baseline_cv_pct": 1.5,
+  "upgrade_verdict": "PASS",
+  "gate_exit_code": 0,
+  "baseline_vllm_0.32": {
+   "task_p50_s": [
+    2.91,
+    3.055,
+    2.993
+   ],
+   "task_p95_s": [
+    5.788,
+    5.936,
+    5.761
+   ],
+   "cost_per_task": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "accuracy": [
+    42.043,
+    41.438,
+    41.581
+   ],
+   "met": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "candidate_vllm_0.33": {
+   "task_p50_s": [
+    3.009,
+    3.035,
+    2.947
+   ],
+   "task_p95_s": [
+    5.999,
+    6.004,
+    6.077
+   ],
+   "cost_per_task": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "accuracy": [
+    42.727,
+    43.269,
+    42.233
+   ],
+   "met": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "cv_note": "coefficient of variation of p50 task time over the 3 repeats of the E7 configuration at 4 tasks/s (vLLM 0.33.0)",
+  "ch8_sweep_goodput_change_pct_0.32_to_0.33": {
+   "1": -0.02,
+   "2": -0.04,
+   "4": -0.02,
+   "8": -0.03,
+   "16": -0.03,
+   "32": -0.06,
+   "48": -0.17
+  },
+  "note": "Gate on the full 842-question set at 4 tasks/s (E7 goodput), 3 repeats per version; no separate 120-question golden set was built.",
+  "env": {
+   "utc": "2026-11-23T04:42:47Z",
+   "gpus_nvidia_smi": [
+    "nvidia-smi failed: FileNotFoundError(2, 'No such file or directory')"
+   ],
+   "python": "3.11.18",
+   "packages": {
+    "vllm": "0.33.0",
+    "torch": "2.14.0",
+    "transformers": "5.20.2",
+    "huggingface_hub": "2.4.0",
+    "openai": "3.56.0",
+    "flashinfer-python": "0.7.2.post1"
+   },
+   "torch_cuda": "13.0",
+   "cudnn": 92400,
+   "nccl": null,
+   "exp": "R1"
+  }
+ },
+ "R2": {
+  "goodput_change_pct": 0.0,
+  "goodput_tasks_per_s": {
+   "E7": 4.0,
+   "R2": 4.0
+  },
+  "task_p50_s_at_goodput": {
+   "E7": 3.01,
+   "R2": 3.43
+  },
+  "task_p95_s_at_goodput": {
+   "E7": 6.0,
+   "R2": 6.74
+  },
+  "p50_change_pct_at_goodput": 14.0,
+  "identical_answers_across_load_pct": {
+   "R2": 18.8,
+   "E7": 17.9,
+   "note": "4,226 queries answered at both 0.5 and 4 tasks/s; answer identical to one of its answers at 0.5"
+  },
+  "identical_answers_between_repeats_pct_at_0.5": {
+   "E2": 52.6,
+   "E3": 59.4,
+   "E4": 58.3,
+   "E5": 24.5,
+   "E7": 20.3,
+   "R2": 26.0
+  },
+  "rates_tested": [
+   0.5,
+   1,
+   2,
+   4,
+   8
+  ],
+  "repeats": 3,
+  "agent": "require_tool_first: true (ladder v2)",
+  "note": "Goodput resolved to the rate grid (4 vs 8). Batch invariance leaves goodput unchanged, adds 14% to p50 at goodput, and does not make E7 outputs reproducible; reproducibility drops at E5 (FP8 weights and FP8 KV cache).",
+  "env": {
+   "utc": "2026-11-22T12:53:28Z",
+   "gpus_nvidia_smi": [
+    "nvidia-smi failed: FileNotFoundError(2, 'No such file or directory')"
+   ],
+   "python": "3.9.25",
+   "packages": {},
+   "exp": "R2"
+  }
+ },
+ "by_type": {
+  "E0": {
+   "all": {
+    "acc": 56.590084643288996,
+    "se": 1.2187002175723671,
+    "n": 1654
+   },
+   "boolean": {
+    "acc": 67.10526315789474,
+    "se": 3.1115306017332807,
+    "n": 228
+   },
+   "compare-contrast": {
+    "acc": 41.776315789473685,
+    "se": 2.8286428643371706,
+    "n": 304
+   },
+   "enumerative": {
+    "acc": 46.7680608365019,
+    "se": 3.0766844094411567,
+    "n": 263
+   },
+   "extractive": {
+    "acc": 62.30529595015577,
+    "se": 1.9126483782072972,
+    "n": 642
+   },
+   "multi-hop": {
+    "acc": 57.34265734265734,
+    "se": 4.135878647862917,
+    "n": 143
+   },
+   "numerical": {
+    "acc": 52.162849872773535,
+    "se": 2.5198055583674,
+    "n": 393
+   },
+   "open-ended": {
+    "acc": 51.01010101010101,
+    "se": 2.51208176374715,
+    "n": 396
+   }
+  },
+  "E1": {
+   "all": {
+    "acc": 44.55864570737606,
+    "se": 1.2221236654302547,
+    "n": 1654
+   },
+   "boolean": {
+    "acc": 54.824561403508774,
+    "se": 3.295879676031302,
+    "n": 228
+   },
+   "compare-contrast": {
+    "acc": 36.51315789473684,
+    "se": 2.7614028483509236,
+    "n": 304
+   },
+   "enumerative": {
+    "acc": 43.72623574144487,
+    "se": 3.0587653029962887,
+    "n": 263
+   },
+   "extractive": {
+    "acc": 44.39252336448598,
+    "se": 1.9608934505146585,
+    "n": 642
+   },
+   "multi-hop": {
+    "acc": 44.75524475524475,
+    "se": 4.158143532794289,
+    "n": 143
+   },
+   "numerical": {
+    "acc": 29.516539440203562,
+    "se": 2.3008062772500515,
+    "n": 393
+   },
+   "open-ended": {
+    "acc": 46.717171717171716,
+    "se": 2.507173062196081,
+    "n": 396
+   }
+  },
+  "E2": {
+   "all": {
+    "acc": 45.214723926380366,
+    "se": 0.8716920174476627,
+    "n": 3260
+   },
+   "boolean": {
+    "acc": 56.61252900232019,
+    "se": 2.387260494512979,
+    "n": 431
+   },
+   "compare-contrast": {
+    "acc": 40.8130081300813,
+    "se": 1.9818687003272095,
+    "n": 615
+   },
+   "enumerative": {
+    "acc": 46.06525911708253,
+    "se": 2.1837463689285515,
+    "n": 521
+   },
+   "extractive": {
+    "acc": 44.6515397082658,
+    "se": 1.4151856354935943,
+    "n": 1234
+   },
+   "multi-hop": {
+    "acc": 45.86466165413534,
+    "se": 3.055193394790009,
+    "n": 266
+   },
+   "numerical": {
+    "acc": 30.440414507772022,
+    "se": 1.6561326663384321,
+    "n": 772
+   },
+   "open-ended": {
+    "acc": 45.42032622333752,
+    "se": 1.7636460565892034,
+    "n": 797
+   }
+  },
+  "E3": {
+   "all": {
+    "acc": 41.627087482763905,
+    "se": 0.6101503826941935,
+    "n": 6527
+   },
+   "boolean": {
+    "acc": 56.067961165048544,
+    "se": 1.7289580478394115,
+    "n": 824
+   },
+   "compare-contrast": {
+    "acc": 37.70992366412214,
+    "se": 1.339064850762769,
+    "n": 1310
+   },
+   "enumerative": {
+    "acc": 39.348837209302324,
+    "se": 1.4899829033531573,
+    "n": 1075
+   },
+   "extractive": {
+    "acc": 39.045183290707584,
+    "se": 1.0072186156291965,
+    "n": 2346
+   },
+   "multi-hop": {
+    "acc": 39.824561403508774,
+    "se": 2.0504430198960457,
+    "n": 570
+   },
+   "numerical": {
+    "acc": 24.814063556457064,
+    "se": 1.1231381123348927,
+    "n": 1479
+   },
+   "open-ended": {
+    "acc": 44.02852049910874,
+    "se": 1.2100641135841588,
+    "n": 1683
+   }
+  },
+  "E4": {
+   "all": {
+    "acc": 41.73433430366171,
+    "se": 0.6103743787816437,
+    "n": 6527
+   },
+   "boolean": {
+    "acc": 55.46116504854369,
+    "se": 1.7314115671735686,
+    "n": 824
+   },
+   "compare-contrast": {
+    "acc": 38.62595419847328,
+    "se": 1.3452293660964376,
+    "n": 1310
+   },
+   "enumerative": {
+    "acc": 39.906976744186046,
+    "se": 1.4935927907916344,
+    "n": 1075
+   },
+   "extractive": {
+    "acc": 39.428815004262574,
+    "se": 1.008964517727558,
+    "n": 2346
+   },
+   "multi-hop": {
+    "acc": 40.0,
+    "se": 2.051956704170308,
+    "n": 570
+   },
+   "numerical": {
+    "acc": 25.15212981744422,
+    "se": 1.1282179871364453,
+    "n": 1479
+   },
+   "open-ended": {
+    "acc": 43.731431966726085,
+    "se": 1.2091709997851667,
+    "n": 1683
+   }
+  },
+  "E5": {
+   "all": {
+    "acc": 43.40900346287034,
+    "se": 0.4347858852777403,
+    "n": 12995
+   },
+   "boolean": {
+    "acc": 58.869987849331714,
+    "se": 1.2128622432549507,
+    "n": 1646
+   },
+   "compare-contrast": {
+    "acc": 37.397157816005986,
+    "se": 0.9356978303119358,
+    "n": 2674
+   },
+   "enumerative": {
+    "acc": 42.50936329588015,
+    "se": 1.06964640316017,
+    "n": 2136
+   },
+   "extractive": {
+    "acc": 41.63793103448276,
+    "se": 0.7236872482795309,
+    "n": 4640
+   },
+   "multi-hop": {
+    "acc": 37.97250859106529,
+    "se": 1.4224934095982718,
+    "n": 1164
+   },
+   "numerical": {
+    "acc": 27.39071038251366,
+    "se": 0.8241612773792281,
+    "n": 2928
+   },
+   "open-ended": {
+    "acc": 46.96601941747573,
+    "se": 0.8693114257402768,
+    "n": 3296
+   }
+  },
+  "E6": {
+   "all": {
+    "acc": 43.53083434099153,
+    "se": 1.2190918517373386,
+    "n": 1654
+   },
+   "boolean": {
+    "acc": 55.26315789473684,
+    "se": 3.292934467581369,
+    "n": 228
+   },
+   "compare-contrast": {
+    "acc": 33.88157894736842,
+    "se": 2.7146026308324833,
+    "n": 304
+   },
+   "enumerative": {
+    "acc": 44.48669201520912,
+    "se": 3.064331432714828,
+    "n": 263
+   },
+   "extractive": {
+    "acc": 42.52336448598131,
+    "se": 1.9511558685429802,
+    "n": 642
+   },
+   "multi-hop": {
+    "acc": 39.86013986013986,
+    "se": 4.094327678053291,
+    "n": 143
+   },
+   "numerical": {
+    "acc": 27.2264631043257,
+    "se": 2.245360507763808,
+    "n": 393
+   },
+   "open-ended": {
+    "acc": 47.22222222222222,
+    "se": 2.5087140809471764,
+    "n": 396
+   }
+  },
+  "E7": {
+   "all": {
+    "acc": 42.745518614983915,
+    "se": 0.6123408483142715,
+    "n": 6527
+   },
+   "boolean": {
+    "acc": 58.00970873786408,
+    "se": 1.719337676559528,
+    "n": 824
+   },
+   "compare-contrast": {
+    "acc": 35.725190839694655,
+    "se": 1.3239513561544676,
+    "n": 1310
+   },
+   "enumerative": {
+    "acc": 43.44186046511628,
+    "se": 1.5118111134142342,
+    "n": 1075
+   },
+   "extractive": {
+    "acc": 41.005967604433074,
+    "se": 1.015461750441731,
+    "n": 2346
+   },
+   "multi-hop": {
+    "acc": 39.12280701754386,
+    "se": 2.044112930250738,
+    "n": 570
+   },
+   "numerical": {
+    "acc": 27.518593644354294,
+    "se": 1.1612944120573157,
+    "n": 1479
+   },
+   "open-ended": {
+    "acc": 46.642899584076055,
+    "se": 1.2160370936732101,
+    "n": 1683
+   }
+  }
+ },
+ "tokens_per_task": {
+  "E0": {
+   "rate": 1.0,
+   "prompt": 9237.683192261185,
+   "cached": 480.81257557436516,
+   "uncached": 8756.87061668682,
+   "output": 202.35550181378477
+  },
+  "E1": {
+   "rate": 1.0,
+   "prompt": 12309.950333131435,
+   "cached": 62.071471835251366,
+   "uncached": 12247.878861296183,
+   "output": 241.64082374318596
+  },
+  "E2": {
+   "rate": 2.0,
+   "prompt": 12038.367484662576,
+   "cached": 7336.451533742331,
+   "uncached": 4701.915950920245,
+   "output": 262.0739263803681
+  },
+  "E3": {
+   "rate": 4.0,
+   "prompt": 8378.647157959245,
+   "cached": 5923.147540983607,
+   "uncached": 2455.4996169756387,
+   "output": 263.96583422705686
+  },
+  "E4": {
+   "rate": 4.0,
+   "prompt": 8377.696951126092,
+   "cached": 5924.0128696185075,
+   "uncached": 2453.684081507585,
+   "output": 263.50038302436036
+  },
+  "E5": {
+   "rate": 8.0,
+   "prompt": 8227.020170913851,
+   "cached": 5907.019170066979,
+   "uncached": 2320.0010008468716,
+   "output": 275.048656555547
+  },
+  "E6": {
+   "rate": 1.0,
+   "prompt": 8158.559927360775,
+   "cached": 5882.547215496368,
+   "uncached": 2276.012711864407,
+   "output": 268.1688861985472
+  },
+  "E7": {
+   "rate": 4.0,
+   "prompt": 8235.138348398958,
+   "cached": 5868.305806649303,
+   "uncached": 2366.8325417496544,
+   "output": 272.51172054542667
+  }
+ },
+ "p50_by_rate": {
+  "E0": {
+   "0.5": 3.061896562576294,
+   "1.0": 4.646140098571777,
+   "2.0": 74.76801359653473
+  },
+  "E1": {
+   "0.5": 3.296992778778076,
+   "1.0": 4.430120825767517,
+   "2.0": 86.14227712154388
+  },
+  "E2": {
+   "0.5": 2.8293895721435547,
+   "1.0": 3.1261749267578125,
+   "2.0": 4.876166820526123,
+   "4.0": 276.96524930000305
+  },
+  "E3": {
+   "0.5": 2.379873514175415,
+   "1.0": 2.3210986852645874,
+   "2.0": 2.713623046875,
+   "4.0": 3.9456653594970703,
+   "8.0": 241.97993278503418
+  },
+  "E4": {
+   "0.5": 2.402336001396179,
+   "1.0": 2.370185136795044,
+   "2.0": 2.7578073740005493,
+   "4.0": 3.9447563886642456,
+   "8.0": 239.67206072807312
+  },
+  "E5": {
+   "0.5": 1.8307738304138184,
+   "1.0": 1.83339524269104,
+   "2.0": 2.0238912105560303,
+   "4.0": 2.747145414352417,
+   "8.0": 8.204482078552246
+  },
+  "E6": {
+   "0.5": 1.3989979028701782,
+   "1.0": 1.4074530601501465
+  },
+  "E7": {
+   "0.5": 1.842731237411499,
+   "1.0": 1.8878707885742188,
+   "2.0": 2.090247631072998,
+   "4.0": 3.0088298320770264,
+   "8.0": 26.427817702293396
+  }
+ },
+ "predictions": [
+  {
+   "n": 1,
+   "prediction": "Hybrid retrieval above either retriever; page-image above text by several nDCG@10 points",
+   "measured": "nDCG@10 text 48.3, page 69.5, hybrid 60.3",
+   "verdict": "Hybrid above both: not confirmed (below page-image). Page-image above text: confirmed (+21.3)"
+  },
+  {
+   "n": 2,
+   "prediction": "Agent loop raises accuracy on multi-hop and numerical questions; task time multiplied by the steps",
+   "measured": "E0 to E1 at 1 task/s: multi-hop 57.3 to 44.8%, numerical 52.2 to 29.5%, all 56.6 to 44.6%; 4.0 steps; p50 4.65 to 4.43 s",
+   "verdict": "Not confirmed: accuracy fell, most on numerical questions; task time did not rise, because E0 sends three full-resolution pages (9,238 prompt tokens) in one call"
+  },
+  {
+   "n": 3,
+   "prediction": "Stable prompt (E2): prefix hit rate above 85%; decode most of the model time per step",
+   "measured": "hit rate E1 0.5%, E2 60.9%, E3 to E7 70 to 73%",
+   "verdict": "Not confirmed (61 to 73%); the decode share of model time was not measured"
+  },
+  {
+   "n": 4,
+   "prediction": "Resolution limit (E3): the largest single reduction in prefill; accuracy cost to check",
+   "measured": "prompt tokens per task E2 12,038, E3 8,379 (-30%); uncached E1 12,248, E2 4,702, E3 2,455; accuracy 45.2 to 41.6%, numerical 30.4 to 24.8%; goodput 2 to 4 tasks/s",
+   "verdict": "Largest reduction in prompt tokens: confirmed. Largest reduction in uncached prefill: not confirmed (the stable prompt of E2 removed more). Accuracy cost 3.6 points, 5.6 on numerical questions"
+  },
+  {
+   "n": 5,
+   "prediction": "After prefill is cached, FP8 (E5) and speculative decoding (E6) reduce task time more than further prefill techniques",
+   "measured": "p50 at 1 task/s: E3 2.32, E4 2.37, E5 1.83, E6 1.41, E7 1.89 s; goodput E4 4, E5 8 tasks/s",
+   "verdict": "Confirmed: FP8 and speculative decoding each -23%; E4 and E7 0 to +3%"
+  },
+  {
+   "n": 6,
+   "prediction": "Round-robin hit rate about 1/N of a single replica's; prefix-aware routing restores it",
+   "measured": "4 replicas at 8 tasks/s: round-robin 53.1%, affinity 70.7%, prefix-aware 82.6%; single replica (E7) 71.0%",
+   "verdict": "Prefix-aware routing restores it: confirmed (above the single replica). Round-robin 1/N: not confirmed: 75% of the single-replica hit rate, consistent with every replica caching the shared system prompt"
+  },
+  {
+   "n": 7,
+   "prediction": "H100 lowest cost per task at moderate load",
+   "measured": "USD per task: H100 0.00027, L40S 0.00054, A100 0.00069",
+   "verdict": "Confirmed"
+  }
+ ],
+ "_note": "Draft verdicts for the author to review; Qwen3-VL-8B, one H100 80GB HBM3 (SXM), vLLM 0.33.0, 2026-11-21/22"
+}

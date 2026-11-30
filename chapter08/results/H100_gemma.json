@@ -1,0 +1,2734 @@
+{
+  "env": {
+    "gpu": "NVIDIA H100 80GB HBM3, 81559 MiB, 610.57.04",
+    "vllm": "0.32.0",
+    "model": "google/gemma-2b-it",
+    "dtype": "float16",
+    "slo": {
+      "ttft_ms": 500,
+      "tpot_ms": 50
+    },
+    "slo_long": {
+      "ttft_ms": 2000,
+      "tpot_ms": 50
+    },
+    "max_tokens": 128,
+    "max_tokens_long": 1024
+  },
+  "single": {
+    "startup": [
+      "(APIServer pid=10) INFO 10-25 14:52:27 [api_utils.py:286] non-default args: {'model_tag': 'google/gemma-2b-it', 'model': 'google/gemma-2b-it', 'dtype': 'float16', 'max_model_len': 2048, 'enable_prefix_caching': False}",
+      "(APIServer pid=10) INFO 10-25 14:52:36 [model.py:2152] Using max model len 2048",
+      "(APIServer pid=10) INFO 10-25 14:52:36 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=8192.",
+      "), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+      "(EngineCore pid=40) INFO 10-25 14:52:51 [gpu_worker.py:518] Using V2 Model Runner",
+      "(EngineCore pid=40) INFO 10-25 14:52:53 [cuda.py:506] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].",
+      "(EngineCore pid=40) INFO 10-25 14:52:53 [flash_attn.py:1117] Using FlashAttention version 3",
+      "(EngineCore pid=40) INFO 10-25 14:52:59 [utils.py:347] Using LBNHC KV cache layout.",
+      "(EngineCore pid=40) INFO 10-25 14:53:03 [backends.py:1104] [backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/1cd6fb3fe3/rank_0_0/backbone for vLLM's torch.compile",
+      "(EngineCore pid=40) INFO 10-25 14:53:10 [backends.py:398] [backbone] Compiling a graph for compile range (1, 8192) takes 6.63 s",
+      "(EngineCore pid=40) INFO 10-25 14:53:16 [gpu_worker.py:759] Available KV cache memory: 65.26 GiB",
+      "ivalent to --gpu-memory-utilization=0.9132 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9268. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.",
+      "(EngineCore pid=40) INFO 10-25 14:53:16 [kv_cache_utils.py:2327] GPU KV cache size: 3,801,616 tokens, Maximum concurrency for 2,048 tokens per request: 1856.26x",
+      "(EngineCore pid=40) INFO 10-25 14:53:34 [gpu_worker.py:971] CUDA graph pool memory: 0.29 GiB (actual), 0.54 GiB (estimated), difference: 0.25 GiB (86.5%).",
+      "s per-turn reminders) are merged into the leading system prompt. Each new one changes the prompt prefix, so the rest of the conversation misses the prefix cache. Pass a --chat-template that accepts non-leading system messages to avoid this.",
+      "(APIServer pid=10) INFO 10-25 14:53:48 [loggers.py:335] Engine 000: Avg prompt throughput: 207.7 tokens/s, Avg generation throughput: 53.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%"
+    ],
+    "result": {
+      "rate": 0.25,
+      "completed": 30,
+      "duration_s": 140.869961903,
+      "request_throughput": 0.2129623632656148,
+      "output_token_throughput": 27.259182497998694,
+      "goodput_req_s": 0.2129623632656148,
+      "slo_attainment": 1.0,
+      "failed": 0,
+      "slo": {
+        "ttft_ms": 500.0,
+        "tpot_ms": 50.0
+      },
+      "text_chunks_per_token": 1.0,
+      "ttft_ms": {
+        "mean": 16.032933433334524,
+        "p50": 15.927878499994108,
+        "p90": 17.70937980000156,
+        "p95": 20.15258229999972,
+        "p99": 22.446273010013158
+      },
+      "tpot_ms": {
+        "mean": 2.4516334892388483,
+        "p50": 2.447199909448929,
+        "p90": 2.4555490070866433,
+        "p95": 2.4753900759841807,
+        "p99": 2.5024558985826952
+      },
+      "itl_ms": {
+        "mean": 2.451633489238848,
+        "p50": 2.4524960000036344,
+        "p90": 2.650640499999213,
+        "p95": 2.708531149997384,
+        "p99": 2.8650143599813305
+      },
+      "e2e_ms": {
+        "mean": 327.3903865666682,
+        "p50": 326.99051499999143,
+        "p90": 328.6430536999987,
+        "p95": 334.8378583499951,
+        "p99": 339.50358711000746
+      },
+      "send_lag_ms": {
+        "p50": 1.4340338520639762,
+        "max": 2.4662098304304436
+      },
+      "sent_rate": 0.2063466059298614
+    }
+  },
+  "single_wall_s": 244.2,
+  "sweep": {
+    "startup": [
+      "(APIServer pid=186) INFO 10-25 14:56:31 [api_utils.py:286] non-default args: {'model_tag': 'google/gemma-2b-it', 'model': 'google/gemma-2b-it', 'dtype': 'float16', 'max_model_len': 2048, 'enable_prefix_caching': False}",
+      "(APIServer pid=186) INFO 10-25 14:56:31 [model.py:2152] Using max model len 2048",
+      "(APIServer pid=186) INFO 10-25 14:56:31 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=8192.",
+      "), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+      "(EngineCore pid=208) INFO 10-25 14:56:46 [gpu_worker.py:518] Using V2 Model Runner",
+      "(EngineCore pid=208) INFO 10-25 14:56:48 [cuda.py:506] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].",
+      "(EngineCore pid=208) INFO 10-25 14:56:48 [flash_attn.py:1117] Using FlashAttention version 3",
+      "(EngineCore pid=208) INFO 10-25 14:56:52 [utils.py:347] Using LBNHC KV cache layout.",
+      "(EngineCore pid=208) INFO 10-25 14:56:57 [gpu_worker.py:759] Available KV cache memory: 65.42 GiB",
+      "ivalent to --gpu-memory-utilization=0.9132 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9268. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.",
+      "(EngineCore pid=208) INFO 10-25 14:56:57 [kv_cache_utils.py:2327] GPU KV cache size: 3,810,720 tokens, Maximum concurrency for 2,048 tokens per request: 1860.70x",
+      "(EngineCore pid=208) INFO 10-25 14:57:01 [gpu_worker.py:971] CUDA graph pool memory: 0.29 GiB (actual), 0.54 GiB (estimated), difference: 0.25 GiB (86.5%).",
+      "s per-turn reminders) are merged into the leading system prompt. Each new one changes the prompt prefix, so the rest of the conversation misses the prefix cache. Pass a --chat-template that accepts non-leading system messages to avoid this.",
+      "(APIServer pid=186) INFO 10-25 14:57:15 [loggers.py:335] Engine 000: Avg prompt throughput: 755.9 tokens/s, Avg generation throughput: 192.1 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 14:57:25 [loggers.py:335] Engine 000: Avg prompt throughput: 513.0 tokens/s, Avg generation throughput: 127.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 14:57:35 [loggers.py:335] Engine 000: Avg prompt throughput: 460.7 tokens/s, Avg generation throughput: 115.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 14:57:45 [loggers.py:335] Engine 000: Avg prompt throughput: 307.8 tokens/s, Avg generation throughput: 72.6 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 14:57:55 [loggers.py:335] Engine 000: Avg prompt throughput: 357.5 tokens/s, Avg generation throughput: 93.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 14:58:05 [loggers.py:335] Engine 000: Avg prompt throughput: 457.6 tokens/s, Avg generation throughput: 115.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 14:58:15 [loggers.py:335] Engine 000: Avg prompt throughput: 559.4 tokens/s, Avg generation throughput: 140.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 14:58:25 [loggers.py:335] Engine 000: Avg prompt throughput: 513.0 tokens/s, Avg generation throughput: 124.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 14:58:35 [loggers.py:335] Engine 000: Avg prompt throughput: 1118.9 tokens/s, Avg generation throughput: 265.0 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 14:58:45 [loggers.py:335] Engine 000: Avg prompt throughput: 1154.5 tokens/s, Avg generation throughput: 314.3 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 14:58:55 [loggers.py:335] Engine 000: Avg prompt throughput: 958.3 tokens/s, Avg generation throughput: 243.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 14:59:05 [loggers.py:335] Engine 000: Avg prompt throughput: 1252.8 tokens/s, Avg generation throughput: 303.8 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 14:59:15 [loggers.py:335] Engine 000: Avg prompt throughput: 1673.9 tokens/s, Avg generation throughput: 438.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 14:59:25 [loggers.py:335] Engine 000: Avg prompt throughput: 1504.0 tokens/s, Avg generation throughput: 377.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 14:59:35 [loggers.py:335] Engine 000: Avg prompt throughput: 2282.1 tokens/s, Avg generation throughput: 582.7 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 14:59:45 [loggers.py:335] Engine 000: Avg prompt throughput: 2172.5 tokens/s, Avg generation throughput: 550.3 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 14:59:55 [loggers.py:335] Engine 000: Avg prompt throughput: 3395.3 tokens/s, Avg generation throughput: 823.7 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+      "(APIServer pid=186) INFO 10-25 15:00:05 [loggers.py:335] Engine 000: Avg prompt throughput: 4050.1 tokens/s, Avg generation throughput: 1029.1 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+      "(APIServer pid=186) INFO 10-25 15:00:15 [loggers.py:335] Engine 000: Avg prompt throughput: 4008.2 tokens/s, Avg generation throughput: 1014.9 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 15:00:25 [loggers.py:335] Engine 000: Avg prompt throughput: 4575.9 tokens/s, Avg generation throughput: 1187.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=186) INFO 10-25 15:00:35 [loggers.py:335] Engine 000: Avg prompt throughput: 7480.9 tokens/s, Avg generation throughput: 1869.5 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+      "(APIServer pid=186) INFO 10-25 15:00:45 [loggers.py:335] Engine 000: Avg prompt throughput: 7533.9 tokens/s, Avg generation throughput: 1902.4 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+      "(APIServer pid=186) INFO 10-25 15:00:55 [loggers.py:335] Engine 000: Avg prompt throughput: 6679.0 tokens/s, Avg generation throughput: 1705.4 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+      "(APIServer pid=186) INFO 10-25 15:01:05 [loggers.py:335] Engine 000: Avg prompt throughput: 7380.1 tokens/s, Avg generation throughput: 1860.4 tokens/s, Running: 6 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+      "(APIServer pid=186) INFO 10-25 15:01:15 [loggers.py:335] Engine 000: Avg prompt throughput: 13357.4 tokens/s, Avg generation throughput: 3355.8 tokens/s, Running: 13 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.2%",
+      "(APIServer pid=186) INFO 10-25 15:01:25 [loggers.py:335] Engine 000: Avg prompt throughput: 18078.8 tokens/s, Avg generation throughput: 4468.5 tokens/s, Running: 19 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%",
+      "(APIServer pid=186) INFO 10-25 15:01:35 [loggers.py:335] Engine 000: Avg prompt throughput: 21794.9 tokens/s, Avg generation throughput: 5534.1 tokens/s, Running: 19 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%"
+    ],
+    "runs": [
+      {
+        "rate": 1.0,
+        "completed": 60,
+        "duration_s": 67.298798896,
+        "request_throughput": 0.8915463720640963,
+        "output_token_throughput": 114.11793562420432,
+        "goodput_req_s": 0.8915463720640963,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 13.667757316666021,
+          "p50": 13.245296500031145,
+          "p90": 15.345588700012058,
+          "p95": 16.43366825002488,
+          "p99": 19.369590200010403
+        },
+        "tpot_ms": {
+          "mean": 2.457133054199491,
+          "p50": 2.452407157480095,
+          "p90": 2.4826471771653926,
+          "p95": 2.489651190944843,
+          "p99": 2.4931472176376746
+        },
+        "itl_ms": {
+          "mean": 2.457133054199491,
+          "p50": 2.4555870000142477,
+          "p90": 2.639543700001923,
+          "p95": 2.6934263500123734,
+          "p99": 2.8289081400004084
+        },
+        "e2e_ms": {
+          "mean": 325.72365520000136,
+          "p50": 325.15091999997026,
+          "p90": 329.1371772000218,
+          "p95": 329.98374885001454,
+          "p99": 332.46375987000704
+        },
+        "send_lag_ms": {
+          "p50": 1.1811867585791447,
+          "max": 2.9091703057204654
+        },
+        "sent_rate": 0.8809469893669652
+      },
+      {
+        "rate": 2.0,
+        "completed": 80,
+        "duration_s": 36.606643073999976,
+        "request_throughput": 2.185395690019453,
+        "output_token_throughput": 279.73064832248997,
+        "goodput_req_s": 2.185395690019453,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 13.737149625001166,
+          "p50": 13.722289999975601,
+          "p90": 15.720746100043923,
+          "p95": 16.683100599973955,
+          "p99": 19.970521779996478
+        },
+        "tpot_ms": {
+          "mean": 2.476912258956681,
+          "p50": 2.4723211299214034,
+          "p90": 2.5142926740158162,
+          "p95": 2.520012141732473,
+          "p99": 2.5430278878738273
+        },
+        "itl_ms": {
+          "mean": 2.476912258956681,
+          "p50": 2.4617339999792875,
+          "p90": 2.662838699961867,
+          "p95": 2.729875499997547,
+          "p99": 2.9097165899923993
+        },
+        "e2e_ms": {
+          "mean": 328.30500651249963,
+          "p50": 327.7748929999973,
+          "p90": 333.91405340000233,
+          "p95": 335.93325609998885,
+          "p99": 337.9332732100045
+        },
+        "send_lag_ms": {
+          "p50": 0.9965992095146703,
+          "max": 2.812779636020224
+        },
+        "sent_rate": 2.1772539772165937
+      },
+      {
+        "rate": 4.0,
+        "completed": 160,
+        "duration_s": 42.68084802499999,
+        "request_throughput": 3.7487540056908237,
+        "output_token_throughput": 479.84051272842544,
+        "goodput_req_s": 3.7487540056908237,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 15.910289456252258,
+          "p50": 15.012222499990457,
+          "p90": 20.64156730002651,
+          "p95": 23.24606180000615,
+          "p99": 26.402734979996005
+        },
+        "tpot_ms": {
+          "mean": 2.5780744368110122,
+          "p50": 2.5165347992128773,
+          "p90": 2.8687307385828853,
+          "p95": 2.936892651968328,
+          "p99": 3.2545041775587937
+        },
+        "itl_ms": {
+          "mean": 2.5780744368110127,
+          "p50": 2.471716499997001,
+          "p90": 2.7317724999591064,
+          "p95": 2.9660899000077734,
+          "p99": 7.261458800012986
+        },
+        "e2e_ms": {
+          "mean": 343.32574293125083,
+          "p50": 335.01236900002596,
+          "p90": 382.6592425000001,
+          "p95": 391.7312794000253,
+          "p99": 436.98545374000446
+        },
+        "send_lag_ms": {
+          "p50": 0.8434781796538005,
+          "max": 5.741370633838727
+        },
+        "sent_rate": 3.7541156973350436
+      },
+      {
+        "rate": 8.0,
+        "completed": 320,
+        "duration_s": 40.60753007400001,
+        "request_throughput": 7.880311839130743,
+        "output_token_throughput": 1008.6799154087352,
+        "goodput_req_s": 7.880311839130743,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 15.439028840626179,
+          "p50": 14.919902000002594,
+          "p90": 19.146720999987114,
+          "p95": 21.050233799988405,
+          "p99": 24.1956558100236
+        },
+        "tpot_ms": {
+          "mean": 2.561158415083656,
+          "p50": 2.5588019724409605,
+          "p90": 2.6340871472440788,
+          "p95": 2.661213944094153,
+          "p99": 2.689183786378062
+        },
+        "itl_ms": {
+          "mean": 2.5611584150836566,
+          "p50": 2.4940680000042903,
+          "p90": 2.7512109000383584,
+          "p95": 2.8680794999957016,
+          "p99": 6.986591479983986
+        },
+        "e2e_ms": {
+          "mean": 340.7061475562506,
+          "p50": 340.2477845000078,
+          "p90": 351.0434880999924,
+          "p95": 353.81405539996535,
+          "p99": 358.8436834100082
+        },
+        "send_lag_ms": {
+          "p50": 0.6766707162100261,
+          "max": 2.09983305938799
+        },
+        "sent_rate": 7.919130159182437
+      },
+      {
+        "rate": 16.0,
+        "completed": 600,
+        "duration_s": 40.75080299399997,
+        "request_throughput": 14.723636245605817,
+        "output_token_throughput": 1884.6254394375446,
+        "goodput_req_s": 14.723636245605817,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 15.864958001667162,
+          "p50": 15.216229499998235,
+          "p90": 20.012201200006533,
+          "p95": 21.39099844999634,
+          "p99": 24.47289834002106
+        },
+        "tpot_ms": {
+          "mean": 2.6425009801705954,
+          "p50": 2.631801303149637,
+          "p90": 2.756381436221112,
+          "p95": 2.779390564959869,
+          "p99": 2.8218446640947312
+        },
+        "itl_ms": {
+          "mean": 2.642500980170596,
+          "p50": 2.524554499984788,
+          "p90": 2.804946700024402,
+          "p95": 3.00663229996303,
+          "p99": 7.160450020024881
+        },
+        "e2e_ms": {
+          "mean": 351.4625824833328,
+          "p50": 350.51739599998655,
+          "p90": 365.8365222000157,
+          "p95": 368.59941870002046,
+          "p99": 376.1328216800092
+        },
+        "send_lag_ms": {
+          "p50": 0.5704857845856282,
+          "max": 2.078176336665738
+        },
+        "sent_rate": 14.818616737325563
+      },
+      {
+        "rate": 32.0,
+        "completed": 600,
+        "duration_s": 18.483153390999973,
+        "request_throughput": 32.461993216599005,
+        "output_token_throughput": 4155.135131724673,
+        "goodput_req_s": 32.461993216599005,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 18.667993238331444,
+          "p50": 17.58845099999462,
+          "p90": 24.804177599992276,
+          "p95": 26.897177849946267,
+          "p99": 30.269345280022435
+        },
+        "tpot_ms": {
+          "mean": 2.921897855669267,
+          "p50": 2.8990095118107937,
+          "p90": 3.1465287259843393,
+          "p95": 3.218133536220184,
+          "p99": 3.4438056048817165
+        },
+        "itl_ms": {
+          "mean": 2.921897855669267,
+          "p50": 2.5996679999593653,
+          "p90": 3.356012599999762,
+          "p95": 7.035509099978299,
+          "p99": 7.923750509982025
+        },
+        "e2e_ms": {
+          "mean": 389.74902090832836,
+          "p50": 387.4688464999849,
+          "p90": 417.9249619000075,
+          "p95": 429.35797710006227,
+          "p99": 457.4272455300047
+        },
+        "send_lag_ms": {
+          "p50": 0.5387074368723432,
+          "max": 2.0741744705103926
+        },
+        "sent_rate": 33.01001847635107
+      },
+      {
+        "rate": 48.0,
+        "completed": 600,
+        "duration_s": 12.868931869999983,
+        "request_throughput": 46.623916115269694,
+        "output_token_throughput": 5967.861262754521,
+        "goodput_req_s": 46.623916115269694,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 22.15345107499881,
+          "p50": 21.352076499965733,
+          "p90": 29.600524300042256,
+          "p95": 32.65403464997689,
+          "p99": 39.726042729985224
+        },
+        "tpot_ms": {
+          "mean": 3.170505139304478,
+          "p50": 3.158589692913475,
+          "p90": 3.481519769290596,
+          "p95": 3.5761118051180625,
+          "p99": 3.7038897792913628
+        },
+        "itl_ms": {
+          "mean": 3.170505139304478,
+          "p50": 2.656591999993907,
+          "p90": 6.961514099987198,
+          "p95": 7.4903749999919,
+          "p99": 8.317448629927634
+        },
+        "e2e_ms": {
+          "mean": 424.8076037666675,
+          "p50": 421.6426310000543,
+          "p90": 465.53874199997836,
+          "p95": 480.3121660500324,
+          "p99": 495.682520609962
+        },
+        "send_lag_ms": {
+          "p50": 0.5343301597711125,
+          "max": 2.1557111443728516
+        },
+        "sent_rate": 47.77682747159878
+      },
+      {
+        "rate": 64.0,
+        "completed": 600,
+        "duration_s": 9.374025609,
+        "request_throughput": 64.00665253399139,
+        "output_token_throughput": 8192.851524350897,
+        "goodput_req_s": 64.00665253399139,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 0.9993619791666667,
+        "ttft_ms": {
+          "mean": 27.696267846666274,
+          "p50": 26.033857499953683,
+          "p90": 38.033175499936085,
+          "p95": 45.42909070001428,
+          "p99": 54.62766803999783
+        },
+        "tpot_ms": {
+          "mean": 3.545486987204716,
+          "p50": 3.514710838582533,
+          "p90": 3.9241114779532995,
+          "p95": 4.008857072046642,
+          "p99": 4.084994991023565
+        },
+        "itl_ms": {
+          "mean": 3.547768360559932,
+          "p50": 2.745963000052143,
+          "p90": 7.503750999944714,
+          "p95": 8.059168499983116,
+          "p99": 9.258220499987146
+        },
+        "e2e_ms": {
+          "mean": 477.97311522166524,
+          "p50": 475.85980099995595,
+          "p90": 528.1254041999773,
+          "p95": 537.5867444000448,
+          "p99": 567.9682388999777
+        },
+        "send_lag_ms": {
+          "p50": 0.6006027272915659,
+          "max": 2.0311320210311123
+        },
+        "sent_rate": 66.33488669538114
+      }
+    ]
+  },
+  "sweep_wall_s": 332.6,
+  "long": {
+    "startup": [
+      "(APIServer pid=333) INFO 10-25 15:02:03 [api_utils.py:286] non-default args: {'model_tag': 'google/gemma-2b-it', 'model': 'google/gemma-2b-it', 'dtype': 'float16', 'max_model_len': 6144, 'enable_prefix_caching': False}",
+      "(APIServer pid=333) INFO 10-25 15:02:04 [model.py:2152] Using max model len 6144",
+      "(APIServer pid=333) INFO 10-25 15:02:04 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=8192.",
+      "), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+      "(EngineCore pid=356) INFO 10-25 15:02:18 [gpu_worker.py:518] Using V2 Model Runner",
+      "(EngineCore pid=356) INFO 10-25 15:02:20 [cuda.py:506] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].",
+      "(EngineCore pid=356) INFO 10-25 15:02:20 [flash_attn.py:1117] Using FlashAttention version 3",
+      "(EngineCore pid=356) INFO 10-25 15:02:36 [utils.py:347] Using LBNHC KV cache layout.",
+      "(EngineCore pid=356) INFO 10-25 15:02:41 [backends.py:1104] [backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/1c5f84e085/rank_0_0/backbone for vLLM's torch.compile",
+      "(EngineCore pid=356) INFO 10-25 15:02:48 [backends.py:398] [backbone] Compiling a graph for compile range (1, 8192) takes 6.62 s",
+      "(EngineCore pid=356) INFO 10-25 15:02:57 [gpu_worker.py:759] Available KV cache memory: 65.26 GiB",
+      "ivalent to --gpu-memory-utilization=0.9132 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9268. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.",
+      "(EngineCore pid=356) INFO 10-25 15:02:57 [kv_cache_utils.py:2327] GPU KV cache size: 3,801,504 tokens, Maximum concurrency for 6,144 tokens per request: 618.73x",
+      "(EngineCore pid=356) INFO 10-25 15:03:17 [gpu_worker.py:971] CUDA graph pool memory: 0.29 GiB (actual), 0.54 GiB (estimated), difference: 0.25 GiB (87.2%).",
+      "s per-turn reminders) are merged into the leading system prompt. Each new one changes the prompt prefix, so the rest of the conversation misses the prefix cache. Pass a --chat-template that accepts non-leading system messages to avoid this.",
+      "(APIServer pid=333) INFO 10-25 15:03:31 [loggers.py:335] Engine 000: Avg prompt throughput: 1695.9 tokens/s, Avg generation throughput: 26.5 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=333) INFO 10-25 15:03:41 [loggers.py:335] Engine 000: Avg prompt throughput: 2448.1 tokens/s, Avg generation throughput: 134.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=333) INFO 10-25 15:03:51 [loggers.py:335] Engine 000: Avg prompt throughput: 2438.2 tokens/s, Avg generation throughput: 588.5 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+      "(APIServer pid=333) INFO 10-25 15:04:01 [loggers.py:335] Engine 000: Avg prompt throughput: 2048.4 tokens/s, Avg generation throughput: 449.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+      "(APIServer pid=333) INFO 10-25 15:04:11 [loggers.py:335] Engine 000: Avg prompt throughput: 2048.4 tokens/s, Avg generation throughput: 600.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=333) INFO 10-25 15:04:21 [loggers.py:335] Engine 000: Avg prompt throughput: 819.3 tokens/s, Avg generation throughput: 103.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+      "(APIServer pid=333) INFO 10-25 15:04:31 [loggers.py:335] Engine 000: Avg prompt throughput: 1228.9 tokens/s, Avg generation throughput: 335.4 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%",
+      "(APIServer pid=333) INFO 10-25 15:04:41 [loggers.py:335] Engine 000: Avg prompt throughput: 2046.5 tokens/s, Avg generation throughput: 378.9 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.4%",
+      "(APIServer pid=333) INFO 10-25 15:04:51 [loggers.py:335] Engine 000: Avg prompt throughput: 1222.7 tokens/s, Avg generation throughput: 506.6 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+      "(APIServer pid=333) INFO 10-25 15:05:01 [loggers.py:335] Engine 000: Avg prompt throughput: 1229.0 tokens/s, Avg generation throughput: 223.5 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+      "(APIServer pid=333) INFO 10-25 15:05:11 [loggers.py:335] Engine 000: Avg prompt throughput: 2458.2 tokens/s, Avg generation throughput: 637.6 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%",
+      "(APIServer pid=333) INFO 10-25 15:05:21 [loggers.py:335] Engine 000: Avg prompt throughput: 2868.0 tokens/s, Avg generation throughput: 579.0 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.4%",
+      "(APIServer pid=333) INFO 10-25 15:05:31 [loggers.py:335] Engine 000: Avg prompt throughput: 4891.3 tokens/s, Avg generation throughput: 1315.2 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.4%",
+      "(APIServer pid=333) INFO 10-25 15:05:41 [loggers.py:335] Engine 000: Avg prompt throughput: 4867.0 tokens/s, Avg generation throughput: 916.2 tokens/s, Running: 7 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.8%",
+      "(APIServer pid=333) INFO 10-25 15:05:51 [loggers.py:335] Engine 000: Avg prompt throughput: 4468.6 tokens/s, Avg generation throughput: 1557.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+      "(APIServer pid=333) INFO 10-25 15:06:01 [loggers.py:335] Engine 000: Avg prompt throughput: 3277.0 tokens/s, Avg generation throughput: 679.9 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.2%",
+      "(APIServer pid=333) INFO 10-25 15:06:11 [loggers.py:335] Engine 000: Avg prompt throughput: 4097.0 tokens/s, Avg generation throughput: 883.4 tokens/s, Running: 5 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.6%",
+      "(APIServer pid=333) INFO 10-25 15:06:21 [loggers.py:335] Engine 000: Avg prompt throughput: 4096.5 tokens/s, Avg generation throughput: 904.1 tokens/s, Running: 8 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.9%",
+      "(APIServer pid=333) INFO 10-25 15:06:31 [loggers.py:335] Engine 000: Avg prompt throughput: 8985.6 tokens/s, Avg generation throughput: 2082.5 tokens/s, Running: 12 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.5%",
+      "(APIServer pid=333) INFO 10-25 15:06:41 [loggers.py:335] Engine 000: Avg prompt throughput: 4915.8 tokens/s, Avg generation throughput: 1586.6 tokens/s, Running: 5 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.6%",
+      "(APIServer pid=333) INFO 10-25 15:06:51 [loggers.py:335] Engine 000: Avg prompt throughput: 5735.8 tokens/s, Avg generation throughput: 1413.0 tokens/s, Running: 5 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.6%",
+      "(APIServer pid=333) INFO 10-25 15:07:01 [loggers.py:335] Engine 000: Avg prompt throughput: 6532.5 tokens/s, Avg generation throughput: 1660.5 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.5%",
+      "(APIServer pid=333) INFO 10-25 15:07:11 [loggers.py:335] Engine 000: Avg prompt throughput: 9011.9 tokens/s, Avg generation throughput: 1994.6 tokens/s, Running: 8 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%",
+      "(APIServer pid=333) INFO 10-25 15:07:21 [loggers.py:335] Engine 000: Avg prompt throughput: 9011.6 tokens/s, Avg generation throughput: 2558.3 tokens/s, Running: 6 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.8%",
+      "(APIServer pid=333) INFO 10-25 15:07:31 [loggers.py:335] Engine 000: Avg prompt throughput: 11423.9 tokens/s, Avg generation throughput: 2322.4 tokens/s, Running: 14 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.7%"
+    ],
+    "runs": [
+      {
+        "rate": 0.5,
+        "completed": 40,
+        "duration_s": 97.53787786700002,
+        "request_throughput": 0.4100970912504669,
+        "output_token_throughput": 419.9394214404781,
+        "goodput_req_s": 0.4100970912504669,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 2000.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 0.9982177734375,
+        "ttft_ms": {
+          "mean": 45.648264525007676,
+          "p50": 45.16285150003796,
+          "p90": 47.68066559996669,
+          "p95": 48.13811454995402,
+          "p99": 51.208529249998946
+        },
+        "tpot_ms": {
+          "mean": 2.566640792228743,
+          "p50": 2.563378069892526,
+          "p90": 2.6181625468231124,
+          "p95": 2.6304864401759827,
+          "p99": 2.6367525664320928
+        },
+        "itl_ms": {
+          "mean": 2.5712277821627088,
+          "p50": 2.5415100000145685,
+          "p90": 2.724070799922629,
+          "p95": 2.779677000035008,
+          "p99": 3.0173532999469903
+        },
+        "e2e_ms": {
+          "mean": 2671.3217949750115,
+          "p50": 2669.8126510000293,
+          "p90": 2728.293314299981,
+          "p95": 2736.4949078499762,
+          "p99": 2741.854375799993
+        },
+        "send_lag_ms": {
+          "p50": 0.8902274771287466,
+          "max": 4.947453517175404
+        },
+        "sent_rate": 0.41090045042036183,
+        "metrics_before": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        },
+        "metrics_after": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        },
+        "metrics_peak": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 3.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0037753637522991434,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        }
+      },
+      {
+        "rate": 1.0,
+        "completed": 60,
+        "duration_s": 58.536421528999995,
+        "request_throughput": 1.0250028688596027,
+        "output_token_throughput": 1049.6029377122331,
+        "goodput_req_s": 1.0250028688596027,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 2000.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 0.9985026041666667,
+        "ttft_ms": {
+          "mean": 45.99954011666417,
+          "p50": 45.03129649992843,
+          "p90": 47.2702866999839,
+          "p95": 51.71840030002386,
+          "p99": 64.65047160998547
+        },
+        "tpot_ms": {
+          "mean": 2.6927678906647103,
+          "p50": 2.673231886119258,
+          "p90": 2.871756887194524,
+          "p95": 2.892113453421366,
+          "p99": 2.917225858367606
+        },
+        "itl_ms": {
+          "mean": 2.6968100301690368,
+          "p50": 2.617937500019707,
+          "p90": 2.8352883000252405,
+          "p95": 2.917970500016054,
+          "p99": 4.443162959915978
+        },
+        "e2e_ms": {
+          "mean": 2800.7010922666627,
+          "p50": 2779.617457499967,
+          "p90": 2981.834241599995,
+          "p95": 3002.2771125999952,
+          "p99": 3028.6176101599663
+        },
+        "send_lag_ms": {
+          "p50": 0.7197979935753551,
+          "max": 2.3302861004665942
+        },
+        "sent_rate": 1.0558975486784627,
+        "metrics_before": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        },
+        "metrics_after": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        },
+        "metrics_peak": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 9.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.010968336609243567,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        }
+      },
+      {
+        "rate": 2.0,
+        "completed": 120,
+        "duration_s": 69.40496905500004,
+        "request_throughput": 1.7289828326975534,
+        "output_token_throughput": 1770.4784206822947,
+        "goodput_req_s": 1.7289828326975534,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 2000.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 0.9974772135416666,
+        "ttft_ms": {
+          "mean": 52.074556783336824,
+          "p50": 46.82299750004404,
+          "p90": 71.90984640001261,
+          "p95": 80.17177115001459,
+          "p99": 94.09895226994651
+        },
+        "tpot_ms": {
+          "mean": 3.0000762511404306,
+          "p50": 2.867484521016606,
+          "p90": 3.7600527749755965,
+          "p95": 4.065627166911052,
+          "p99": 4.39801420230698
+        },
+        "itl_ms": {
+          "mean": 3.0076713808901534,
+          "p50": 2.702817999988838,
+          "p90": 2.9980018000742352,
+          "p95": 3.434536350027884,
+          "p99": 13.022287200050181
+        },
+        "e2e_ms": {
+          "mean": 3121.152561699998,
+          "p50": 2980.9994214999733,
+          "p90": 3924.519345399948,
+          "p95": 4247.27106575001,
+          "p99": 4564.566667079997
+        },
+        "send_lag_ms": {
+          "p50": 0.7302154468860067,
+          "max": 5.686255531039741
+        },
+        "sent_rate": 1.784581733266829,
+        "metrics_before": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        },
+        "metrics_after": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        },
+        "metrics_peak": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 12.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.014756326996165692,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        }
+      },
+      {
+        "rate": 4.0,
+        "completed": 240,
+        "duration_s": 66.05125893299999,
+        "request_throughput": 3.6335416444287207,
+        "output_token_throughput": 3720.74664389501,
+        "goodput_req_s": 3.6335416444287207,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 2000.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 0.9992268880208334,
+        "ttft_ms": {
+          "mean": 49.05224743750409,
+          "p50": 46.963601500010554,
+          "p90": 54.23431319994734,
+          "p95": 68.07292174997316,
+          "p99": 84.47841894000591
+        },
+        "tpot_ms": {
+          "mean": 3.276329561221082,
+          "p50": 3.226441740469199,
+          "p90": 3.6344773477028363,
+          "p95": 3.7084315029813752,
+          "p99": 3.7493075656305335
+        },
+        "itl_ms": {
+          "mean": 3.278866970492806,
+          "p50": 2.966999500017664,
+          "p90": 3.3270025999854624,
+          "p95": 3.494401650016243,
+          "p99": 26.386811369964096
+        },
+        "e2e_ms": {
+          "mean": 3400.7373885666707,
+          "p50": 3349.1236069999673,
+          "p90": 3770.125211000004,
+          "p95": 3840.541184799946,
+          "p99": 3883.377284280002
+        },
+        "send_lag_ms": {
+          "p50": 0.47753377207016,
+          "max": 2.367566295422563
+        },
+        "sent_rate": 3.783373072850919,
+        "metrics_before": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        },
+        "metrics_after": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        },
+        "metrics_peak": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 24.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.028759264793154715,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        }
+      },
+      {
+        "rate": 8.0,
+        "completed": 300,
+        "duration_s": 42.318506919000015,
+        "request_throughput": 7.089096989509028,
+        "output_token_throughput": 7259.235317257245,
+        "goodput_req_s": 7.089096989509028,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 2000.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 0.9991015625,
+        "ttft_ms": {
+          "mean": 62.48282111999819,
+          "p50": 55.7029309999848,
+          "p90": 87.57644139997186,
+          "p95": 100.2400125499662,
+          "p99": 123.10990302998218
+        },
+        "tpot_ms": {
+          "mean": 4.804543506819814,
+          "p50": 4.979997198435979,
+          "p90": 5.270720251026379,
+          "p95": 5.325026387829908,
+          "p99": 5.461199127165217
+        },
+        "itl_ms": {
+          "mean": 4.80886819767207,
+          "p50": 3.9406909999684103,
+          "p90": 4.780492500049149,
+          "p95": 7.3485568500075225,
+          "p99": 29.084370150026196
+        },
+        "e2e_ms": {
+          "mean": 4977.530828596668,
+          "p50": 5150.188968499947,
+          "p90": 5463.471962400002,
+          "p95": 5525.343321349959,
+          "p99": 5640.471983440031
+        },
+        "send_lag_ms": {
+          "p50": 0.648335023484492,
+          "max": 3.078894858909109
+        },
+        "sent_rate": 7.655499004720949,
+        "metrics_before": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        },
+        "metrics_after": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        },
+        "metrics_peak": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 51.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.06185367414023135,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        }
+      },
+      {
+        "rate": 12.0,
+        "completed": 300,
+        "duration_s": 31.638224394000076,
+        "request_throughput": 9.48220090558851,
+        "output_token_throughput": 9709.773727322634,
+        "goodput_req_s": 9.48220090558851,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 2000.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 0.9543912760416666,
+        "ttft_ms": {
+          "mean": 98.77147979333397,
+          "p50": 83.37368950003565,
+          "p90": 159.66724619995605,
+          "p95": 193.24069049998798,
+          "p99": 255.65962692008043
+        },
+        "tpot_ms": {
+          "mean": 7.350103231143699,
+          "p50": 7.284129094819214,
+          "p90": 8.724484826686373,
+          "p95": 9.087943554545335,
+          "p99": 9.191920833431096
+        },
+        "itl_ms": {
+          "mean": 7.701711848645736,
+          "p50": 5.52884599983372,
+          "p90": 9.555643799922109,
+          "p95": 29.693674599957376,
+          "p99": 36.228943839887506
+        },
+        "e2e_ms": {
+          "mean": 7617.927085253337,
+          "p50": 7531.012077500009,
+          "p90": 9116.045043900158,
+          "p95": 9380.426713949975,
+          "p99": 9487.320230890127
+        },
+        "send_lag_ms": {
+          "p50": 0.9222114401090664,
+          "max": 4.393421533357866
+        },
+        "sent_rate": 11.174071714667786,
+        "metrics_before": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        },
+        "metrics_after": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 0.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        },
+        "metrics_peak": {
+          "vllm:num_requests_running{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 120.0,
+          "vllm:num_requests_waiting{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"capacity\"}": 1.0,
+          "vllm:num_requests_waiting_by_reason{engine=\"0\",model_name=\"google/gemma-2b-it\",reason=\"deferred\"}": 0.0,
+          "vllm:kv_cache_usage_perc{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.14569031915923447,
+          "vllm:num_preemptions_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+          "vllm:num_preemptions_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792940599.2864425
+        }
+      }
+    ],
+    "preemption_log_lines": 0,
+    "slo": {
+      "ttft_ms": 2000,
+      "tpot_ms": 50
+    }
+  },
+  "long_wall_s": 477.4,
+  "prefix": {
+    "prefix_on": {
+      "first_turn": {
+        "rate": 4.0,
+        "completed": 300,
+        "duration_s": 77.38188429299998,
+        "request_throughput": 3.8768763870375045,
+        "output_token_throughput": 496.2401775408006,
+        "goodput_req_s": 3.8768763870375045,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 14.124159246669782,
+          "p50": 13.920862499958275,
+          "p90": 15.686513499986177,
+          "p95": 18.011461750052156,
+          "p99": 21.31702022993295
+        },
+        "tpot_ms": {
+          "mean": 2.49597960981622,
+          "p50": 2.4898529251974586,
+          "p90": 2.547437295276193,
+          "p95": 2.560308352756363,
+          "p99": 2.5868462043294715
+        },
+        "itl_ms": {
+          "mean": 2.49597960981622,
+          "p50": 2.4693875000139087,
+          "p90": 2.654513499987843,
+          "p95": 2.7195013000437034,
+          "p99": 3.1679029200018216
+        },
+        "e2e_ms": {
+          "mean": 331.11356969332974,
+          "p50": 330.45581300007143,
+          "p90": 337.46143290013606,
+          "p95": 340.09118135002154,
+          "p99": 345.5503803798979
+        },
+        "send_lag_ms": {
+          "p50": 0.7753292575340964,
+          "max": 2.730626704618544
+        },
+        "sent_rate": 3.8803626791936594
+      },
+      "follow_up": {
+        "rate": 4.0,
+        "completed": 300,
+        "duration_s": 77.37974526499988,
+        "request_throughput": 3.8769835565185673,
+        "output_token_throughput": 496.2538952343766,
+        "goodput_req_s": 3.8769835565185673,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 11.332007999995616,
+          "p50": 11.468815000057475,
+          "p90": 12.66255559989986,
+          "p95": 13.23030885012031,
+          "p99": 14.794509219955215
+        },
+        "tpot_ms": {
+          "mean": 2.4683215525722164,
+          "p50": 2.4673990748026444,
+          "p90": 2.490069488188478,
+          "p95": 2.495346143306896,
+          "p99": 2.502482144644585
+        },
+        "itl_ms": {
+          "mean": 2.4683215525722164,
+          "p50": 2.4667049999607116,
+          "p90": 2.6402132999692185,
+          "p95": 2.701112850093068,
+          "p99": 3.0146193898235674
+        },
+        "e2e_ms": {
+          "mean": 324.8088451766671,
+          "p50": 324.6163045000685,
+          "p90": 328.29432920002546,
+          "p95": 329.51279205004766,
+          "p99": 330.26363983995907
+        },
+        "send_lag_ms": {
+          "p50": 0.7823394603576617,
+          "max": 2.2529681882748065
+        },
+        "sent_rate": 3.8803499236094714
+      },
+      "metrics": {
+        "vllm:prefix_cache_queries_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 308804.0,
+        "vllm:prefix_cache_queries_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792941047.3717685,
+        "vllm:prefix_cache_hits_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 151216.0,
+        "vllm:prefix_cache_hits_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792941047.3717856
+      },
+      "startup": [
+        "(APIServer pid=518) INFO 10-25 15:10:01 [api_utils.py:286] non-default args: {'model_tag': 'google/gemma-2b-it', 'model': 'google/gemma-2b-it', 'dtype': 'float16', 'max_model_len': 2048, 'enable_prefix_caching': True}",
+        "(APIServer pid=518) INFO 10-25 15:10:02 [model.py:2152] Using max model len 2048",
+        "(APIServer pid=518) INFO 10-25 15:10:02 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=8192.",
+        "), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+        "(EngineCore pid=539) INFO 10-25 15:10:16 [gpu_worker.py:518] Using V2 Model Runner",
+        "(EngineCore pid=539) INFO 10-25 15:10:18 [cuda.py:506] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].",
+        "(EngineCore pid=539) INFO 10-25 15:10:18 [flash_attn.py:1117] Using FlashAttention version 3",
+        "(EngineCore pid=539) INFO 10-25 15:10:23 [utils.py:347] Using LBNHC KV cache layout.",
+        "(EngineCore pid=539) INFO 10-25 15:10:28 [gpu_worker.py:759] Available KV cache memory: 65.42 GiB",
+        "ivalent to --gpu-memory-utilization=0.9132 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9268. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.",
+        "(EngineCore pid=539) INFO 10-25 15:10:28 [kv_cache_utils.py:2327] GPU KV cache size: 3,810,720 tokens, Maximum concurrency for 2,048 tokens per request: 1860.70x",
+        "(EngineCore pid=539) INFO 10-25 15:10:45 [gpu_worker.py:971] CUDA graph pool memory: 0.29 GiB (actual), 0.54 GiB (estimated), difference: 0.25 GiB (86.5%).",
+        "s per-turn reminders) are merged into the leading system prompt. Each new one changes the prompt prefix, so the rest of the conversation misses the prefix cache. Pass a --chat-template that accepts non-leading system messages to avoid this.",
+        "(APIServer pid=518) INFO 10-25 15:10:59 [loggers.py:335] Engine 000: Avg prompt throughput: 1270.7 tokens/s, Avg generation throughput: 312.5 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%",
+        "(APIServer pid=518) INFO 10-25 15:11:09 [loggers.py:335] Engine 000: Avg prompt throughput: 1837.6 tokens/s, Avg generation throughput: 458.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%",
+        "(APIServer pid=518) INFO 10-25 15:11:19 [loggers.py:335] Engine 000: Avg prompt throughput: 1508.7 tokens/s, Avg generation throughput: 386.2 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%",
+        "(APIServer pid=518) INFO 10-25 15:11:29 [loggers.py:335] Engine 000: Avg prompt throughput: 2376.0 tokens/s, Avg generation throughput: 576.3 tokens/s, Running: 4 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%, Prefix cache hit rate: 0.0%",
+        "(APIServer pid=518) INFO 10-25 15:11:39 [loggers.py:335] Engine 000: Avg prompt throughput: 2007.5 tokens/s, Avg generation throughput: 540.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%",
+        "(APIServer pid=518) INFO 10-25 15:11:49 [loggers.py:335] Engine 000: Avg prompt throughput: 1919.8 tokens/s, Avg generation throughput: 477.2 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%",
+        "(APIServer pid=518) INFO 10-25 15:11:59 [loggers.py:335] Engine 000: Avg prompt throughput: 1936.2 tokens/s, Avg generation throughput: 507.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.1%",
+        "(APIServer pid=518) INFO 10-25 15:12:09 [loggers.py:335] Engine 000: Avg prompt throughput: 2037.4 tokens/s, Avg generation throughput: 575.4 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 2.1%",
+        "(APIServer pid=518) INFO 10-25 15:12:19 [loggers.py:335] Engine 000: Avg prompt throughput: 62.5 tokens/s, Avg generation throughput: 409.2 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 11.1%",
+        "(APIServer pid=518) INFO 10-25 15:12:29 [loggers.py:335] Engine 000: Avg prompt throughput: 84.0 tokens/s, Avg generation throughput: 529.5 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 20.7%",
+        "(APIServer pid=518) INFO 10-25 15:12:39 [loggers.py:335] Engine 000: Avg prompt throughput: 55.0 tokens/s, Avg generation throughput: 328.7 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 25.6%",
+        "(APIServer pid=518) INFO 10-25 15:12:49 [loggers.py:335] Engine 000: Avg prompt throughput: 92.7 tokens/s, Avg generation throughput: 576.6 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 32.8%",
+        "(APIServer pid=518) INFO 10-25 15:12:59 [loggers.py:335] Engine 000: Avg prompt throughput: 95.1 tokens/s, Avg generation throughput: 607.3 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 39.0%",
+        "(APIServer pid=518) INFO 10-25 15:13:09 [loggers.py:335] Engine 000: Avg prompt throughput: 70.0 tokens/s, Avg generation throughput: 458.5 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 42.8%",
+        "(APIServer pid=518) INFO 10-25 15:13:19 [loggers.py:335] Engine 000: Avg prompt throughput: 80.9 tokens/s, Avg generation throughput: 496.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 46.5%"
+      ]
+    },
+    "prefix_off": {
+      "first_turn": {
+        "rate": 4.0,
+        "completed": 300,
+        "duration_s": 77.37984739300009,
+        "request_throughput": 3.8769784395715736,
+        "output_token_throughput": 496.2532402651614,
+        "goodput_req_s": 3.8769784395715736,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 14.027385749993755,
+          "p50": 13.740647999952671,
+          "p90": 15.720026499980122,
+          "p95": 17.568827900072396,
+          "p99": 22.730494350025765
+        },
+        "tpot_ms": {
+          "mean": 2.49391146716542,
+          "p50": 2.488978854331421,
+          "p90": 2.548778423622605,
+          "p95": 2.559405776377403,
+          "p99": 2.5926542182676133
+        },
+        "itl_ms": {
+          "mean": 2.4939114671654203,
+          "p50": 2.465984999957982,
+          "p90": 2.652081499968517,
+          "p95": 2.7209916999709094,
+          "p99": 3.124898500059324
+        },
+        "e2e_ms": {
+          "mean": 330.7541420800021,
+          "p50": 330.1145179999594,
+          "p90": 337.72721299988007,
+          "p95": 339.85237270015887,
+          "p99": 348.0420842897979
+        },
+        "send_lag_ms": {
+          "p50": 0.7125827483491776,
+          "max": 2.7992482120851037
+        },
+        "sent_rate": 3.8803906427575927
+      },
+      "follow_up": {
+        "rate": 4.0,
+        "completed": 300,
+        "duration_s": 77.38047360200017,
+        "request_throughput": 3.876947064746906,
+        "output_token_throughput": 496.24922428760397,
+        "goodput_req_s": 3.876947064746906,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 14.610663199994937,
+          "p50": 14.1591405000554,
+          "p90": 16.627832899871464,
+          "p95": 19.00705974998118,
+          "p99": 21.09520357005294
+        },
+        "tpot_ms": {
+          "mean": 2.5126019837795814,
+          "p50": 2.4954158937014754,
+          "p90": 2.582449831495935,
+          "p95": 2.627963614961609,
+          "p99": 2.721851585906161
+        },
+        "itl_ms": {
+          "mean": 2.5126019837795814,
+          "p50": 2.4689765000402986,
+          "p90": 2.6544855000111056,
+          "p95": 2.741606749964376,
+          "p99": 6.327453830165271
+        },
+        "e2e_ms": {
+          "mean": 333.71111514000177,
+          "p50": 331.59744199997476,
+          "p90": 344.1321386001164,
+          "p95": 352.6465164000001,
+          "p99": 366.6355133699584
+        },
+        "send_lag_ms": {
+          "p50": 0.7701968322919583,
+          "max": 3.4761831724807735
+        },
+        "sent_rate": 3.880365356106379
+      },
+      "metrics": {
+        "vllm:prefix_cache_queries_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+        "vllm:prefix_cache_queries_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792941255.9356866,
+        "vllm:prefix_cache_hits_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 0.0,
+        "vllm:prefix_cache_hits_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792941255.9357035
+      },
+      "startup": [
+        "(APIServer pid=673) INFO 10-25 15:13:41 [api_utils.py:286] non-default args: {'model_tag': 'google/gemma-2b-it', 'model': 'google/gemma-2b-it', 'dtype': 'float16', 'max_model_len': 2048, 'enable_prefix_caching': False}",
+        "(APIServer pid=673) INFO 10-25 15:13:41 [model.py:2152] Using max model len 2048",
+        "(APIServer pid=673) INFO 10-25 15:13:41 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=8192.",
+        "), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+        "(EngineCore pid=695) INFO 10-25 15:13:56 [gpu_worker.py:518] Using V2 Model Runner",
+        "(EngineCore pid=695) INFO 10-25 15:13:58 [cuda.py:506] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].",
+        "(EngineCore pid=695) INFO 10-25 15:13:58 [flash_attn.py:1117] Using FlashAttention version 3",
+        "(EngineCore pid=695) INFO 10-25 15:14:03 [utils.py:347] Using LBNHC KV cache layout.",
+        "(EngineCore pid=695) INFO 10-25 15:14:09 [gpu_worker.py:759] Available KV cache memory: 65.42 GiB",
+        "ivalent to --gpu-memory-utilization=0.9132 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9268. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.",
+        "(EngineCore pid=695) INFO 10-25 15:14:09 [kv_cache_utils.py:2327] GPU KV cache size: 3,810,720 tokens, Maximum concurrency for 2,048 tokens per request: 1860.70x",
+        "(EngineCore pid=695) INFO 10-25 15:14:13 [gpu_worker.py:971] CUDA graph pool memory: 0.29 GiB (actual), 0.54 GiB (estimated), difference: 0.25 GiB (86.5%).",
+        "s per-turn reminders) are merged into the leading system prompt. Each new one changes the prompt prefix, so the rest of the conversation misses the prefix cache. Pass a --chat-template that accepts non-leading system messages to avoid this.",
+        "(APIServer pid=673) INFO 10-25 15:14:28 [loggers.py:335] Engine 000: Avg prompt throughput: 1262.9 tokens/s, Avg generation throughput: 315.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=673) INFO 10-25 15:14:38 [loggers.py:335] Engine 000: Avg prompt throughput: 1940.3 tokens/s, Avg generation throughput: 471.9 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=673) INFO 10-25 15:14:48 [loggers.py:335] Engine 000: Avg prompt throughput: 1406.2 tokens/s, Avg generation throughput: 372.9 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=673) INFO 10-25 15:14:58 [loggers.py:335] Engine 000: Avg prompt throughput: 2427.1 tokens/s, Avg generation throughput: 612.1 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+        "(APIServer pid=673) INFO 10-25 15:15:08 [loggers.py:335] Engine 000: Avg prompt throughput: 2058.9 tokens/s, Avg generation throughput: 514.5 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=673) INFO 10-25 15:15:18 [loggers.py:335] Engine 000: Avg prompt throughput: 1868.4 tokens/s, Avg generation throughput: 480.5 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=673) INFO 10-25 15:15:28 [loggers.py:335] Engine 000: Avg prompt throughput: 1950.5 tokens/s, Avg generation throughput: 500.2 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=673) INFO 10-25 15:15:38 [loggers.py:335] Engine 000: Avg prompt throughput: 2346.7 tokens/s, Avg generation throughput: 589.9 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=673) INFO 10-25 15:15:48 [loggers.py:335] Engine 000: Avg prompt throughput: 1694.8 tokens/s, Avg generation throughput: 404.2 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=673) INFO 10-25 15:15:58 [loggers.py:335] Engine 000: Avg prompt throughput: 2110.7 tokens/s, Avg generation throughput: 518.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=673) INFO 10-25 15:16:08 [loggers.py:335] Engine 000: Avg prompt throughput: 1462.8 tokens/s, Avg generation throughput: 340.4 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=673) INFO 10-25 15:16:18 [loggers.py:335] Engine 000: Avg prompt throughput: 2195.7 tokens/s, Avg generation throughput: 557.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=673) INFO 10-25 15:16:28 [loggers.py:335] Engine 000: Avg prompt throughput: 2607.9 tokens/s, Avg generation throughput: 621.0 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=673) INFO 10-25 15:16:38 [loggers.py:335] Engine 000: Avg prompt throughput: 1826.5 tokens/s, Avg generation throughput: 462.8 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=673) INFO 10-25 15:16:48 [loggers.py:335] Engine 000: Avg prompt throughput: 2028.0 tokens/s, Avg generation throughput: 494.4 tokens/s, Running: 2 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%"
+      ]
+    }
+  },
+  "prefix_wall_s": 427.7,
+  "budget": {
+    "budget_512": {
+      "rate": 48,
+      "result": {
+        "rate": 48.0,
+        "completed": 600,
+        "duration_s": 13.086701830000038,
+        "request_throughput": 45.848068351687836,
+        "output_token_throughput": 5868.552749016043,
+        "goodput_req_s": 45.848068351687836,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 0.9996875,
+        "ttft_ms": {
+          "mean": 24.76674112999073,
+          "p50": 23.95266099995297,
+          "p90": 31.40433630010194,
+          "p95": 33.71219519984834,
+          "p99": 40.24069640989636
+        },
+        "tpot_ms": {
+          "mean": 3.0799410534252023,
+          "p50": 3.0534050433072304,
+          "p90": 3.3068435622041985,
+          "p95": 3.4614731578733338,
+          "p99": 3.5813754486608866
+        },
+        "itl_ms": {
+          "mean": 3.080911419226534,
+          "p50": 2.7378405000035855,
+          "p90": 4.949003000092489,
+          "p95": 5.303205499899377,
+          "p99": 5.984855250005694
+        },
+        "e2e_ms": {
+          "mean": 415.9192549149914,
+          "p50": 411.76120049999554,
+          "p90": 446.24640840004304,
+          "p95": 469.2987894999305,
+          "p99": 488.57184346996974
+        },
+        "send_lag_ms": {
+          "p50": 0.5164758588293017,
+          "max": 2.1341054309882423
+        },
+        "sent_rate": 47.04292440134588
+      }
+    },
+    "budget_8192": {
+      "rate": 48,
+      "result": {
+        "rate": 48.0,
+        "completed": 600,
+        "duration_s": 13.081669747999968,
+        "request_throughput": 45.86570457427523,
+        "output_token_throughput": 5870.810185507229,
+        "goodput_req_s": 45.86570457427523,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 500.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 1.0,
+        "ttft_ms": {
+          "mean": 24.242785869995867,
+          "p50": 23.264877999963574,
+          "p90": 31.72942879998573,
+          "p95": 36.05763520000664,
+          "p99": 41.58498379003958
+        },
+        "tpot_ms": {
+          "mean": 3.2919160623491335,
+          "p50": 3.2871377007878673,
+          "p90": 3.590326029134088,
+          "p95": 3.665597497244408,
+          "p99": 3.760961787165618
+        },
+        "itl_ms": {
+          "mean": 3.2919160623491335,
+          "p50": 2.7008885000441296,
+          "p90": 7.424645500100269,
+          "p95": 8.081437599980745,
+          "p99": 9.075115069949772
+        },
+        "e2e_ms": {
+          "mean": 442.3161257883358,
+          "p50": 440.7784200001288,
+          "p90": 482.1367028999475,
+          "p95": 492.19735085000593,
+          "p99": 503.4049825499392
+        },
+        "send_lag_ms": {
+          "p50": 0.5679519323749105,
+          "max": 2.056535356501854
+        },
+        "sent_rate": 47.0435721391467
+      }
+    }
+  },
+  "budget_wall_s": 183.3,
+  "spec": {
+    "no_spec": {
+      "runs": {
+        "0.25": {
+          "rate": 0.25,
+          "completed": 30,
+          "duration_s": 140.86845643100014,
+          "request_throughput": 0.21296463921072728,
+          "output_token_throughput": 27.259473818973092,
+          "goodput_req_s": 0.21296463921072728,
+          "slo_attainment": 1.0,
+          "failed": 0,
+          "slo": {
+            "ttft_ms": 500.0,
+            "tpot_ms": 50.0
+          },
+          "text_chunks_per_token": 1.0,
+          "ttft_ms": {
+            "mean": 16.05953469996469,
+            "p50": 16.343209499950717,
+            "p90": 18.375620799997705,
+            "p95": 19.64437445000158,
+            "p99": 20.72337474003689
+          },
+          "tpot_ms": {
+            "mean": 2.516817007874,
+            "p50": 2.4510985393701095,
+            "p90": 2.6834269637793042,
+            "p95": 2.7791410755903923,
+            "p99": 2.914644730079011
+          },
+          "itl_ms": {
+            "mean": 2.5168170078739998,
+            "p50": 2.4556339999435295,
+            "p90": 2.6675889998386992,
+            "p95": 2.8069111500371955,
+            "p99": 5.504398880036651
+          },
+          "e2e_ms": {
+            "mean": 335.6952946999627,
+            "p50": 328.03551749998405,
+            "p90": 359.78995919995214,
+            "p95": 369.8625696998988,
+            "p99": 386.63912456998787
+          },
+          "send_lag_ms": {
+            "p50": 1.1872970144679584,
+            "max": 2.5713417619748213
+          },
+          "sent_rate": 0.2063468847913426
+        },
+        "48": {
+          "rate": 48.0,
+          "completed": 600,
+          "duration_s": 13.089929772000005,
+          "request_throughput": 45.836762339506905,
+          "output_token_throughput": 5867.105579456884,
+          "goodput_req_s": 45.836762339506905,
+          "slo_attainment": 1.0,
+          "failed": 0,
+          "slo": {
+            "ttft_ms": 500.0,
+            "tpot_ms": 50.0
+          },
+          "text_chunks_per_token": 0.9996744791666666,
+          "ttft_ms": {
+            "mean": 22.504801954989187,
+            "p50": 21.688112499987255,
+            "p90": 29.496322300065007,
+            "p95": 32.12205950001134,
+            "p99": 38.74650844994447
+          },
+          "tpot_ms": {
+            "mean": 3.176120201889831,
+            "p50": 3.138837610237257,
+            "p90": 3.503108684252422,
+            "p95": 3.542038254724635,
+            "p99": 3.629604123306967
+          },
+          "itl_ms": {
+            "mean": 3.1771625780637365,
+            "p50": 2.6600390001476626,
+            "p90": 6.902815000057673,
+            "p95": 7.597331399915674,
+            "p99": 8.658197479958284
+          },
+          "e2e_ms": {
+            "mean": 425.87206759499776,
+            "p50": 419.84897049997016,
+            "p90": 467.793319600014,
+            "p95": 474.43144945002587,
+            "p99": 494.64390276991253
+          },
+          "send_lag_ms": {
+            "p50": 0.5062669388298247,
+            "max": 2.058783970143585
+          },
+          "sent_rate": 47.04252768737581
+        }
+      },
+      "metrics": {},
+      "startup": [
+        "(APIServer pid=1090) INFO 10-25 15:20:12 [api_utils.py:286] non-default args: {'model_tag': 'google/gemma-2b-it', 'model': 'google/gemma-2b-it', 'dtype': 'float16', 'max_model_len': 2048, 'enable_prefix_caching': False}",
+        "(APIServer pid=1090) INFO 10-25 15:20:12 [model.py:2152] Using max model len 2048",
+        "(APIServer pid=1090) INFO 10-25 15:20:12 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=8192.",
+        "), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+        "(EngineCore pid=1112) INFO 10-25 15:20:26 [gpu_worker.py:518] Using V2 Model Runner",
+        "(EngineCore pid=1112) INFO 10-25 15:20:29 [cuda.py:506] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].",
+        "(EngineCore pid=1112) INFO 10-25 15:20:29 [flash_attn.py:1117] Using FlashAttention version 3",
+        "(EngineCore pid=1112) INFO 10-25 15:20:33 [utils.py:347] Using LBNHC KV cache layout.",
+        "(EngineCore pid=1112) INFO 10-25 15:20:39 [gpu_worker.py:759] Available KV cache memory: 65.42 GiB",
+        "ivalent to --gpu-memory-utilization=0.9132 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9268. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.",
+        "(EngineCore pid=1112) INFO 10-25 15:20:39 [kv_cache_utils.py:2327] GPU KV cache size: 3,810,720 tokens, Maximum concurrency for 2,048 tokens per request: 1860.70x",
+        "(EngineCore pid=1112) INFO 10-25 15:20:43 [gpu_worker.py:971] CUDA graph pool memory: 0.29 GiB (actual), 0.54 GiB (estimated), difference: 0.25 GiB (86.5%).",
+        "s per-turn reminders) are merged into the leading system prompt. Each new one changes the prompt prefix, so the rest of the conversation misses the prefix cache. Pass a --chat-template that accepts non-leading system messages to avoid this.",
+        "(APIServer pid=1090) INFO 10-25 15:20:57 [loggers.py:335] Engine 000: Avg prompt throughput: 457.1 tokens/s, Avg generation throughput: 118.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1090) INFO 10-25 15:21:07 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 12.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1090) INFO 10-25 15:21:17 [loggers.py:335] Engine 000: Avg prompt throughput: 194.1 tokens/s, Avg generation throughput: 51.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1090) INFO 10-25 15:21:27 [loggers.py:335] Engine 000: Avg prompt throughput: 153.9 tokens/s, Avg generation throughput: 38.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1090) INFO 10-25 15:21:37 [loggers.py:335] Engine 000: Avg prompt throughput: 102.6 tokens/s, Avg generation throughput: 25.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1090) INFO 10-25 15:21:47 [loggers.py:335] Engine 000: Avg prompt throughput: 153.9 tokens/s, Avg generation throughput: 38.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1090) INFO 10-25 15:21:57 [loggers.py:335] Engine 000: Avg prompt throughput: 150.2 tokens/s, Avg generation throughput: 38.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1090) INFO 10-25 15:22:07 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 12.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1090) INFO 10-25 15:22:17 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1090) INFO 10-25 15:22:27 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 12.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1090) INFO 10-25 15:22:37 [loggers.py:335] Engine 000: Avg prompt throughput: 102.6 tokens/s, Avg generation throughput: 14.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1090) INFO 10-25 15:22:47 [loggers.py:335] Engine 000: Avg prompt throughput: 102.6 tokens/s, Avg generation throughput: 37.1 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1090) INFO 10-25 15:22:57 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 12.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1090) INFO 10-25 15:23:07 [loggers.py:335] Engine 000: Avg prompt throughput: 241.3 tokens/s, Avg generation throughput: 64.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1090) INFO 10-25 15:23:17 [loggers.py:335] Engine 000: Avg prompt throughput: 550.2 tokens/s, Avg generation throughput: 36.6 tokens/s, Running: 10 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.1%",
+        "(APIServer pid=1090) INFO 10-25 15:23:27 [loggers.py:335] Engine 000: Avg prompt throughput: 23299.9 tokens/s, Avg generation throughput: 5909.3 tokens/s, Running: 16 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.2%"
+      ]
+    },
+    "ngram": {
+      "runs": {
+        "0.25": {
+          "rate": 0.25,
+          "completed": 30,
+          "duration_s": 140.72856054199974,
+          "request_throughput": 0.21317634376745187,
+          "output_token_throughput": 27.28657200223384,
+          "goodput_req_s": 0.21317634376745187,
+          "slo_attainment": 1.0,
+          "failed": 0,
+          "slo": {
+            "ttft_ms": 500.0,
+            "tpot_ms": 50.0
+          },
+          "text_chunks_per_token": 0.35104166666666664,
+          "ttft_ms": {
+            "mean": 14.628475800009255,
+            "p50": 14.989375500022106,
+            "p90": 16.25158279994139,
+            "p95": 16.438723750059125,
+            "p99": 16.954964970093442
+          },
+          "tpot_ms": {
+            "mean": 1.2995877753277327,
+            "p50": 1.323012590550149,
+            "p90": 1.4363048803148546,
+            "p95": 1.475694197243705,
+            "p99": 1.6159101237006714
+          },
+          "itl_ms": {
+            "mean": 3.7567749802721253,
+            "p50": 3.742450499998995,
+            "p90": 3.931383900021501,
+            "p95": 4.000288100064608,
+            "p99": 4.498393830074291
+          },
+          "e2e_ms": {
+            "mean": 179.6761232666313,
+            "p50": 184.1862809999384,
+            "p90": 195.88767019993156,
+            "p95": 203.2874134999929,
+            "p99": 220.7880658500426
+          },
+          "send_lag_ms": {
+            "p50": 1.556521455853499,
+            "max": 3.554112010611732
+          },
+          "sent_rate": 0.20634581122230747
+        },
+        "48": {
+          "rate": 48.0,
+          "completed": 600,
+          "duration_s": 12.949645979999787,
+          "request_throughput": 46.333312966754164,
+          "output_token_throughput": 5930.664059744533,
+          "goodput_req_s": 46.333312966754164,
+          "slo_attainment": 1.0,
+          "failed": 0,
+          "slo": {
+            "ttft_ms": 500.0,
+            "tpot_ms": 50.0
+          },
+          "text_chunks_per_token": 0.3496223958333333,
+          "ttft_ms": {
+            "mean": 18.542245225013023,
+            "p50": 17.47887700003048,
+            "p90": 24.184033700066724,
+            "p95": 26.31592175021069,
+            "p99": 31.899597470032823
+          },
+          "tpot_ms": {
+            "mean": 1.794281869737505,
+            "p50": 1.8210762755904764,
+            "p90": 2.1634742724401135,
+            "p95": 2.2567991370084832,
+            "p99": 2.6544407273239288
+          },
+          "itl_ms": {
+            "mean": 5.208345528703587,
+            "p50": 4.3644639999911305,
+            "p90": 8.316309999827354,
+            "p95": 8.886731499842426,
+            "p99": 12.588119500151151
+          },
+          "e2e_ms": {
+            "mean": 246.41604268167615,
+            "p50": 248.72674500011271,
+            "p90": 293.09681570020985,
+            "p95": 306.24864104970584,
+            "p99": 355.1492028302481
+          },
+          "send_lag_ms": {
+            "p50": 0.630347570573786,
+            "max": 2.0214080984874983
+          },
+          "sent_rate": 47.04319467416688
+        }
+      },
+      "metrics": {
+        "vllm:spec_decode_num_drafts_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 27983.0,
+        "vllm:spec_decode_num_drafts_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792941888.7024927,
+        "vllm:spec_decode_num_draft_tokens_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 111932.0,
+        "vllm:spec_decode_num_draft_tokens_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792941888.7025306,
+        "vllm:spec_decode_num_accepted_tokens_total{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 54588.0,
+        "vllm:spec_decode_num_accepted_tokens_created{engine=\"0\",model_name=\"google/gemma-2b-it\"}": 1792941888.7025616,
+        "vllm:spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"google/gemma-2b-it\",position=\"0\"}": 14124.0,
+        "vllm:spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"google/gemma-2b-it\",position=\"1\"}": 13776.0,
+        "vllm:spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"google/gemma-2b-it\",position=\"2\"}": 13505.0,
+        "vllm:spec_decode_num_accepted_tokens_per_pos_total{engine=\"0\",model_name=\"google/gemma-2b-it\",position=\"3\"}": 13183.0,
+        "vllm:spec_decode_num_accepted_tokens_per_pos_created{engine=\"0\",model_name=\"google/gemma-2b-it\",position=\"0\"}": 1792941888.7025945,
+        "vllm:spec_decode_num_accepted_tokens_per_pos_created{engine=\"0\",model_name=\"google/gemma-2b-it\",position=\"1\"}": 1792941888.7026052,
+        "vllm:spec_decode_num_accepted_tokens_per_pos_created{engine=\"0\",model_name=\"google/gemma-2b-it\",position=\"2\"}": 1792941888.7026143,
+        "vllm:spec_decode_num_accepted_tokens_per_pos_created{engine=\"0\",model_name=\"google/gemma-2b-it\",position=\"3\"}": 1792941888.7026212
+      },
+      "startup": [
+        "/gemma-2b-it', 'model': 'google/gemma-2b-it', 'dtype': 'float16', 'max_model_len': 2048, 'enable_prefix_caching': False, 'speculative_config': {'method': 'ngram', 'num_speculative_tokens': 4, 'prompt_lookup_min': 2, 'prompt_lookup_max': 5}}",
+        "(APIServer pid=1219) INFO 10-25 15:23:45 [model.py:2152] Using max model len 2048",
+        "(APIServer pid=1219) INFO 10-25 15:23:45 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=8192.",
+        "), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+        "(EngineCore pid=1242) INFO 10-25 15:24:00 [gpu_worker.py:518] Using V2 Model Runner",
+        "(EngineCore pid=1242) INFO 10-25 15:24:02 [cuda.py:506] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].",
+        "(EngineCore pid=1242) INFO 10-25 15:24:02 [flash_attn.py:1117] Using FlashAttention version 3",
+        "(EngineCore pid=1242) INFO 10-25 15:24:06 [utils.py:347] Using LBNHC KV cache layout.",
+        "(EngineCore pid=1242) INFO 10-25 15:24:10 [backends.py:1104] [backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/6036127c8a/rank_0_0/backbone for vLLM's torch.compile",
+        "(EngineCore pid=1242) INFO 10-25 15:24:16 [backends.py:398] [backbone] Compiling a graph for compile range (1, 8192) takes 6.01 s",
+        "(EngineCore pid=1242) INFO 10-25 15:24:23 [gpu_worker.py:759] Available KV cache memory: 65.12 GiB",
+        "ivalent to --gpu-memory-utilization=0.9131 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9269. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.",
+        "(EngineCore pid=1242) INFO 10-25 15:24:23 [kv_cache_utils.py:2327] GPU KV cache size: 3,793,312 tokens, Maximum concurrency for 2,048 tokens per request: 1852.20x",
+        "(EngineCore pid=1242) INFO 10-25 15:24:46 [gpu_worker.py:971] CUDA graph pool memory: 0.29 GiB (actual), 0.55 GiB (estimated), difference: 0.26 GiB (91.2%).",
+        "s per-turn reminders) are merged into the leading system prompt. Each new one changes the prompt prefix, so the rest of the conversation misses the prefix cache. Pass a --chat-template that accepts non-leading system messages to avoid this.",
+        "(APIServer pid=1219) INFO 10-25 15:25:00 [loggers.py:335] Engine 000: Avg prompt throughput: 454.8 tokens/s, Avg generation throughput: 117.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1219) INFO 10-25 15:25:10 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 12.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1219) INFO 10-25 15:25:20 [loggers.py:335] Engine 000: Avg prompt throughput: 194.1 tokens/s, Avg generation throughput: 51.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1219) INFO 10-25 15:25:30 [loggers.py:335] Engine 000: Avg prompt throughput: 153.9 tokens/s, Avg generation throughput: 38.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1219) INFO 10-25 15:25:40 [loggers.py:335] Engine 000: Avg prompt throughput: 102.6 tokens/s, Avg generation throughput: 25.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1219) INFO 10-25 15:25:50 [loggers.py:335] Engine 000: Avg prompt throughput: 153.9 tokens/s, Avg generation throughput: 38.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1219) INFO 10-25 15:26:00 [loggers.py:335] Engine 000: Avg prompt throughput: 150.2 tokens/s, Avg generation throughput: 38.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1219) INFO 10-25 15:26:10 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 12.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1219) INFO 10-25 15:26:20 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1219) INFO 10-25 15:26:30 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 12.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1219) INFO 10-25 15:26:40 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 12.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1219) INFO 10-25 15:26:50 [loggers.py:335] Engine 000: Avg prompt throughput: 153.9 tokens/s, Avg generation throughput: 38.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1219) INFO 10-25 15:27:00 [loggers.py:335] Engine 000: Avg prompt throughput: 51.3 tokens/s, Avg generation throughput: 12.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1219) INFO 10-25 15:27:10 [loggers.py:335] Engine 000: Avg prompt throughput: 241.3 tokens/s, Avg generation throughput: 64.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1219) INFO 10-25 15:27:20 [loggers.py:335] Engine 000: Avg prompt throughput: 191.2 tokens/s, Avg generation throughput: 16.0 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=1219) INFO 10-25 15:27:30 [loggers.py:335] Engine 000: Avg prompt throughput: 23505.8 tokens/s, Avg generation throughput: 5891.9 tokens/s, Running: 11 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.2%"
+      ]
+    }
+  },
+  "spec_wall_s": 456.0,
+  "budget_long": {
+    "budget_512": {
+      "rate": 6,
+      "result": {
+        "rate": 6.0,
+        "completed": 360,
+        "duration_s": 63.06010516500001,
+        "request_throughput": 5.708839194892579,
+        "output_token_throughput": 1461.4628338925002,
+        "goodput_req_s": 5.708839194892579,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 2000.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 0.9998155381944445,
+        "ttft_ms": {
+          "mean": 79.50573885277817,
+          "p50": 72.37092349998875,
+          "p90": 110.4734080000185,
+          "p95": 117.02021640000169,
+          "p99": 140.557005510003
+        },
+        "tpot_ms": {
+          "mean": 3.2022130309695007,
+          "p50": 3.1750052058823464,
+          "p90": 3.630946785098115,
+          "p95": 3.7271642466667103,
+          "p99": 3.9863859152156618
+        },
+        "itl_ms": {
+          "mean": 3.202806143218245,
+          "p50": 2.7974389999911864,
+          "p90": 5.686643000001368,
+          "p95": 5.913175000009119,
+          "p99": 6.664593599994641
+        },
+        "e2e_ms": {
+          "mean": 896.0700617500008,
+          "p50": 891.0084705000116,
+          "p90": 1008.0086562999867,
+          "p95": 1035.3744851500055,
+          "p99": 1087.8798499999953
+        },
+        "send_lag_ms": {
+          "p50": 0.5956736357788373,
+          "max": 1.9325241216296973
+        },
+        "sent_rate": 5.758429045747625
+      }
+    },
+    "budget_8192": {
+      "rate": 6,
+      "result": {
+        "rate": 6.0,
+        "completed": 360,
+        "duration_s": 63.03665919299999,
+        "request_throughput": 5.710962551136859,
+        "output_token_throughput": 1462.006413091036,
+        "goodput_req_s": 5.710962551136859,
+        "slo_attainment": 1.0,
+        "failed": 0,
+        "slo": {
+          "ttft_ms": 2000.0,
+          "tpot_ms": 50.0
+        },
+        "text_chunks_per_token": 0.9994249131944445,
+        "ttft_ms": {
+          "mean": 51.39233842222303,
+          "p50": 48.24002999998811,
+          "p90": 65.01777339999535,
+          "p95": 72.99848375002114,
+          "p99": 87.10142743003671
+        },
+        "tpot_ms": {
+          "mean": 3.216249603355133,
+          "p50": 3.1775556823529936,
+          "p90": 3.670765042353022,
+          "p95": 3.801899257450937,
+          "p99": 4.08303562286282
+        },
+        "itl_ms": {
+          "mean": 3.218107552159757,
+          "p50": 2.727164000020821,
+          "p90": 3.356989400015209,
+          "p95": 3.68729569998436,
+          "p99": 23.79202512001711
+        },
+        "e2e_ms": {
+          "mean": 871.535987277782,
+          "p50": 864.2093844999863,
+          "p90": 988.0976777000059,
+          "p95": 1041.3997785000192,
+          "p99": 1089.6199016700025
+        },
+        "send_lag_ms": {
+          "p50": 0.6162420557025428,
+          "max": 2.515370246388926
+        },
+        "sent_rate": 5.758513647048286
+      }
+    }
+  },
+  "budget_long_wall_s": 340.4,
+  "knee": {
+    "rates": [
+      64,
+      96,
+      128,
+      160,
+      192
+    ],
+    "repeats": [
+      {
+        "order": [
+          64,
+          96,
+          128,
+          160,
+          192
+        ],
+        "warmup_rate": 64,
+        "runs": {
+          "64": {
+            "rate": 64.0,
+            "completed": 1920,
+            "duration_s": 30.296246068000016,
+            "request_throughput": 63.37418819779039,
+            "output_token_throughput": 8111.89608931717,
+            "goodput_req_s": 63.37418819779039,
+            "slo_attainment": 1.0,
+            "failed": 0,
+            "slo": {
+              "ttft_ms": 500.0,
+              "tpot_ms": 50.0
+            },
+            "text_chunks_per_token": 0.9115315755208333,
+            "ttft_ms": {
+              "mean": 43.88616821197777,
+              "p50": 40.47146299998872,
+              "p90": 64.53814920001832,
+              "p95": 70.49407559996155,
+              "p99": 83.69212861000162
+            },
+            "tpot_ms": {
+              "mean": 4.081506389640757,
+              "p50": 4.065603303149333,
+              "p90": 4.509694959842308,
+              "p95": 4.6341682598426095,
+              "p99": 4.936186611495706
+            },
+            "itl_ms": {
+              "mean": 4.481060243901352,
+              "p50": 3.532391500016274,
+              "p90": 10.590900699997974,
+              "p95": 11.43851650001011,
+              "p99": 12.854848699982426
+            },
+            "e2e_ms": {
+              "mean": 562.237479696354,
+              "p50": 561.8498654999939,
+              "p90": 618.6120415999653,
+              "p95": 632.157473450016,
+              "p99": 665.4322032000039
+            },
+            "send_lag_ms": {
+              "p50": 1.303123661619665,
+              "max": 9.775712005460235
+            },
+            "sent_rate": 64.09853646180576,
+            "gpu": {
+              "samples": 31,
+              "sm_clock_mhz_min": 1860.0,
+              "sm_clock_mhz_p50": 1965.0,
+              "power_w_max": 567.18,
+              "temp_c_max": 57.0,
+              "clock_event_reasons": [
+                "0x0000000000000004"
+              ]
+            },
+            "position_in_repeat": 0
+          },
+          "96": {
+            "rate": 96.0,
+            "completed": 2880,
+            "duration_s": 30.52998202499998,
+            "request_throughput": 94.33349805583457,
+            "output_token_throughput": 12074.687751146825,
+            "goodput_req_s": 94.33349805583457,
+            "slo_attainment": 1.0,
+            "failed": 0,
+            "slo": {
+              "ttft_ms": 500.0,
+              "tpot_ms": 50.0
+            },
+            "text_chunks_per_token": 0.6252278645833333,
+            "ttft_ms": {
+              "mean": 72.36004176215098,
+              "p50": 64.4834885000023,
+              "p90": 118.90925009993225,
+              "p95": 132.69515865004564,
+              "p99": 152.56898040999548
+            },
+            "tpot_ms": {
+              "mean": 5.265321097744428,
+              "p50": 5.275464476378011,
+              "p90": 6.1040085976381615,
+              "p95": 6.348354326771427,
+              "p99": 6.756235582756288
+            },
+            "itl_ms": {
+              "mean": 8.461379609809152,
+              "p50": 7.870106000041233,
+              "p90": 13.02333200000021,
+              "p95": 14.384484499953487,
+              "p99": 24.27704302992197
+            },
+            "e2e_ms": {
+              "mean": 741.0558211756933,
+              "p50": 737.2266975000343,
+              "p90": 872.7621159000137,
+              "p95": 902.823781949968,
+              "p99": 959.5124194999835
+            },
+            "send_lag_ms": {
+              "p50": 1.5192091934235208,
+              "max": 13.683283435270255
+            },
+            "sent_rate": 95.48920367983602,
+            "gpu": {
+              "samples": 31,
+              "sm_clock_mhz_min": 1560.0,
+              "sm_clock_mhz_p50": 1935.0,
+              "power_w_max": 618.95,
+              "temp_c_max": 66.0,
+              "clock_event_reasons": [
+                "0x0000000000000004"
+              ]
+            },
+            "position_in_repeat": 1
+          },
+          "128": {
+            "rate": 128.0,
+            "completed": 3000,
+            "duration_s": 30.395631933000004,
+            "request_throughput": 98.69839214439732,
+            "output_token_throughput": 12633.394194482857,
+            "goodput_req_s": 32.96526297622871,
+            "slo_attainment": 0.334,
+            "failed": 0,
+            "slo": {
+              "ttft_ms": 500.0,
+              "tpot_ms": 50.0
+            },
+            "text_chunks_per_token": 0.6102395833333333,
+            "ttft_ms": {
+              "mean": 2088.7265009043344,
+              "p50": 962.1204360000206,
+              "p90": 7253.079251999907,
+              "p95": 8098.498152250059,
+              "p99": 8654.092812890032
+            },
+            "tpot_ms": {
+              "mean": 28.73216791931233,
+              "p50": 11.306469539369921,
+              "p90": 78.14587417480291,
+              "p95": 78.76546069803193,
+              "p99": 78.99203608456706
+            },
+            "itl_ms": {
+              "mean": 47.321408094245484,
+              "p50": 39.19574700000794,
+              "p90": 84.25398389997554,
+              "p95": 87.5308249999648,
+              "p99": 170.7428331999779
+            },
+            "e2e_ms": {
+              "mean": 5737.711826657,
+              "p50": 5369.438077999974,
+              "p90": 10882.288652800036,
+              "p95": 12866.39345530004,
+              "p99": 13573.39940513001
+            },
+            "send_lag_ms": {
+              "p50": 3.095123225026697,
+              "max": 545.6559565993757
+            },
+            "sent_rate": 126.45170119039435,
+            "gpu": {
+              "samples": 31,
+              "sm_clock_mhz_min": 1410.0,
+              "sm_clock_mhz_p50": 1965.0,
+              "power_w_max": 698.48,
+              "temp_c_max": 65.0,
+              "clock_event_reasons": [
+                "0x0000000000000004"
+              ]
+            },
+            "position_in_repeat": 2
+          },
+          "160": {
+            "rate": 160.0,
+            "completed": 3000,
+            "duration_s": 30.6094255779999,
+            "request_throughput": 98.00902641427575,
+            "output_token_throughput": 12545.155381027296,
+            "goodput_req_s": 7.21999827918498,
+            "slo_attainment": 0.07366666666666667,
+            "failed": 0,
+            "slo": {
+              "ttft_ms": 500.0,
+              "tpot_ms": 50.0
+            },
+            "text_chunks_per_token": 0.6474114583333334,
+            "ttft_ms": {
+              "mean": 6254.005051325333,
+              "p50": 4914.699225499988,
+              "p90": 12977.014582299977,
+              "p95": 14200.768995350087,
+              "p99": 15092.181351979976
+            },
+            "tpot_ms": {
+              "mean": 18.367738544207356,
+              "p50": 15.57752785826759,
+              "p90": 42.838368537795255,
+              "p95": 45.5184335645663,
+              "p99": 47.17797451929099
+            },
+            "itl_ms": {
+              "mean": 28.493230561724886,
+              "p50": 22.417696499985595,
+              "p90": 46.819159999984095,
+              "p95": 54.31956950008043,
+              "p99": 119.42646799994918
+            },
+            "e2e_ms": {
+              "mean": 8586.707846439667,
+              "p50": 8192.053656000042,
+              "p90": 14603.637661500046,
+              "p95": 15456.436244000042,
+              "p99": 15789.572836840021
+            },
+            "send_lag_ms": {
+              "p50": 2.8951202731430925,
+              "max": 161.37499356465844
+            },
+            "sent_rate": 157.79803509571028,
+            "gpu": {
+              "samples": 32,
+              "sm_clock_mhz_min": 1470.0,
+              "sm_clock_mhz_p50": 1965.0,
+              "power_w_max": 695.18,
+              "temp_c_max": 67.0,
+              "clock_event_reasons": [
+                "0x0000000000000004"
+              ]
+            },
+            "position_in_repeat": 3
+          },
+          "192": {
+            "rate": 192.0,
+            "completed": 3000,
+            "duration_s": 33.38566279400004,
+            "request_throughput": 89.85893191670138,
+            "output_token_throughput": 11501.943285337777,
+            "goodput_req_s": 7.578103258308483,
+            "slo_attainment": 0.08433333333333333,
+            "failed": 0,
+            "slo": {
+              "ttft_ms": 500.0,
+              "tpot_ms": 50.0
+            },
+            "text_chunks_per_token": 0.7125885416666666,
+            "ttft_ms": {
+              "mean": 6839.6044160169995,
+              "p50": 10081.29866400003,
+              "p90": 11883.96518239996,
+              "p95": 12391.304750500003,
+              "p99": 17066.98378564
+            },
+            "tpot_ms": {
+              "mean": 47.90196814054594,
+              "p50": 67.64620853543266,
+              "p90": 87.67374920078734,
+              "p95": 88.16587285078734,
+              "p99": 88.45889697425211
+            },
+            "itl_ms": {
+              "mean": 67.43664824651745,
+              "p50": 69.54874549995793,
+              "p90": 96.03053899996894,
+              "p95": 107.4435079999944,
+              "p99": 237.9557068400192
+            },
+            "e2e_ms": {
+              "mean": 12923.154369866334,
+              "p50": 12212.46942099998,
+              "p90": 20046.487964499967,
+              "p95": 20886.036023149944,
+              "p99": 20972.22419721006
+            },
+            "send_lag_ms": {
+              "p50": 29.7896594275322,
+              "max": 1096.6305819358056
+            },
+            "sent_rate": 200.08528543555335,
+            "gpu": {
+              "samples": 34,
+              "sm_clock_mhz_min": 1320.0,
+              "sm_clock_mhz_p50": 1980.0,
+              "power_w_max": 698.4,
+              "temp_c_max": 65.0,
+              "clock_event_reasons": [
+                "0x0000000000000004"
+              ]
+            },
+            "position_in_repeat": 4
+          }
+        }
+      },
+      {
+        "order": [
+          96,
+          128,
+          160,
+          192,
+          64
+        ],
+        "warmup_rate": 64,
+        "runs": {
+          "96": {
+            "rate": 96.0,
+            "completed": 2880,
+            "duration_s": 31.128573680000045,
+            "request_throughput": 92.51949766816286,
+            "output_token_throughput": 11842.495701524846,
+            "goodput_req_s": 92.51949766816286,
+            "slo_attainment": 1.0,
+            "failed": 0,
+            "slo": {
+              "ttft_ms": 500.0,
+              "tpot_ms": 50.0
+            },
+            "text_chunks_per_token": 0.6323621961805556,
+            "ttft_ms": {
+              "mean": 71.88907015625021,
+              "p50": 65.797962500028,
+              "p90": 114.44897539992098,
+              "p95": 127.80930470001411,
+              "p99": 152.04752242997188
+            },
+            "tpot_ms": {
+              "mean": 5.196557825240593,
+              "p50": 5.163706031495851,
+              "p90": 5.988507977953282,
+              "p95": 6.2742322712604235,
+              "p99": 6.776055402756105
+            },
+            "itl_ms": {
+              "mean": 8.255483508778022,
+              "p50": 7.577820000051361,
+              "p90": 12.974597999982509,
+              "p95": 14.317113000055317,
+              "p99": 20.86797819995813
+            },
+            "e2e_ms": {
+              "mean": 731.8519139618055,
+              "p50": 730.2332335000301,
+              "p90": 842.5686766999661,
+              "p95": 874.8824498499516,
+              "p99": 929.4735948900473
+            },
+            "send_lag_ms": {
+              "p50": 1.6384265986175706,
+              "max": 19.337622137907573
+            },
+            "sent_rate": 93.63637272313348,
+            "gpu": {
+              "samples": 32,
+              "sm_clock_mhz_min": 1590.0,
+              "sm_clock_mhz_p50": 1935.0,
+              "power_w_max": 634.36,
+              "temp_c_max": 63.0,
+              "clock_event_reasons": [
+                "0x0000000000000004"
+              ]
+            },
+            "position_in_repeat": 0
+          },
+          "128": {
+            "rate": 128.0,
+            "completed": 3000,
+            "duration_s": 29.87786113300001,
+            "request_throughput": 100.40879387736724,
+            "output_token_throughput": 12852.325616303007,
+            "goodput_req_s": 20.583802744860282,
+            "slo_attainment": 0.205,
+            "failed": 0,
+            "slo": {
+              "ttft_ms": 500.0,
+              "tpot_ms": 50.0
+            },
+            "text_chunks_per_token": 0.6531770833333334,
+            "ttft_ms": {
+              "mean": 3222.370503983666,
+              "p50": 2692.782432499996,
+              "p90": 7367.995962399982,
+              "p95": 7946.749751199985,
+              "p99": 9055.652119769995
+            },
+            "tpot_ms": {
+              "mean": 13.880340270370082,
+              "p50": 13.052468429133405,
+              "p90": 24.860995119685573,
+              "p95": 30.812404783465286,
+              "p99": 33.28841875842524
+            },
+            "itl_ms": {
+              "mean": 21.339720938628847,
+              "p50": 18.66557499999999,
+              "p90": 32.392962000051284,
+              "p95": 36.01292955002009,
+              "p99": 69.61209989999246
+            },
+            "e2e_ms": {
+              "mean": 4985.173718320667,
+              "p50": 4702.235825999992,
+              "p90": 8828.514176599992,
+              "p95": 9316.073921699968,
+              "p99": 9965.289871809995
+            },
+            "send_lag_ms": {
+              "p50": 3.0346734275497056,
+              "max": 355.10935266055196
+            },
+            "sent_rate": 129.51763505975663,
+            "gpu": {
+              "samples": 31,
+              "sm_clock_mhz_min": 1500.0,
+              "sm_clock_mhz_p50": 1965.0,
+              "power_w_max": 678.35,
+              "temp_c_max": 67.0,
+              "clock_event_reasons": [
+                "0x0000000000000004"
+              ]
+            },
+            "position_in_repeat": 1
+          },
+          "160": {
+            "rate": 160.0,
+            "completed": 3000,
+            "duration_s": 30.910395163999965,
+            "request_throughput": 97.05472816128774,
+            "output_token_throughput": 12423.00520464483,
+            "goodput_req_s": 6.696776243128855,
+            "slo_attainment": 0.069,
+            "failed": 0,
+            "slo": {
+              "ttft_ms": 500.0,
+              "tpot_ms": 50.0
+            },
+            "text_chunks_per_token": 0.6696588541666667,
+            "ttft_ms": {
+              "mean": 6450.906379670667,
+              "p50": 6153.501101500013,
+              "p90": 12317.918630799966,
+              "p95": 13280.910724449921,
+              "p99": 13980.516970580089
+            },
+            "tpot_ms": {
+              "mean": 18.964919526889766,
+              "p50": 18.7464715393699,
+              "p90": 39.16188154645647,
+              "p95": 41.89010740314982,
+              "p99": 43.480717599685875
+            },
+            "itl_ms": {
+              "mean": 28.430701437916348,
+              "p50": 24.64642500001446,
+              "p90": 40.50055899999734,
+              "p95": 47.187178999979565,
+              "p99": 93.7486103999981
+            },
+            "e2e_ms": {
+              "mean": 8859.451159585667,
+              "p50": 8210.448853999991,
+              "p90": 14430.9943491,
+              "p95": 16042.4268037,
+              "p99": 17504.345471519973
+            },
+            "send_lag_ms": {
+              "p50": 3.7695085349174207,
+              "max": 103.24681250771862
+            },
+            "sent_rate": 160.7395902388413,
+            "gpu": {
+              "samples": 32,
+              "sm_clock_mhz_min": 1380.0,
+              "sm_clock_mhz_p50": 1965.0,
+              "power_w_max": 698.72,
+              "temp_c_max": 64.0,
+              "clock_event_reasons": [
+                "0x0000000000000004"
+              ]
+            },
+            "position_in_repeat": 2
+          },
+          "192": {
+            "rate": 192.0,
+            "completed": 3000,
+            "duration_s": 32.172904777999975,
+            "request_throughput": 93.24616538981019,
+            "output_token_throughput": 11935.509169895704,
+            "goodput_req_s": 4.973128820789877,
+            "slo_attainment": 0.05333333333333334,
+            "failed": 0,
+            "slo": {
+              "ttft_ms": 500.0,
+              "tpot_ms": 50.0
+            },
+            "text_chunks_per_token": 0.6724557291666666,
+            "ttft_ms": {
+              "mean": 8219.423426664001,
+              "p50": 7025.104682999995,
+              "p90": 16917.469328900086,
+              "p95": 17522.68503785007,
+              "p99": 18573.333096700015
+            },
+            "tpot_ms": {
+              "mean": 31.689353782690286,
+              "p50": 25.629876299212256,
+              "p90": 79.6454403086619,
+              "p95": 79.86816563661395,
+              "p99": 81.03807512149587
+            },
+            "itl_ms": {
+              "mean": 47.306252928634954,
+              "p50": 35.96300100002736,
+              "p90": 80.5559852000215,
+              "p95": 92.8609858999152,
+              "p99": 164.9455749800154
+            },
+            "e2e_ms": {
+              "mean": 12243.971357065666,
+              "p50": 11395.894382999984,
+              "p90": 19269.884794399983,
+              "p95": 19427.01886054997,
+              "p99": 19708.437937719926
+            },
+            "send_lag_ms": {
+              "p50": 27.268140112965966,
+              "max": 1646.4862831564612
+            },
+            "sent_rate": 195.95168111743442,
+            "gpu": {
+              "samples": 33,
+              "sm_clock_mhz_min": 1395.0,
+              "sm_clock_mhz_p50": 1980.0,
+              "power_w_max": 696.5,
+              "temp_c_max": 66.0,
+              "clock_event_reasons": [
+                "0x0000000000000004"
+              ]
+            },
+            "position_in_repeat": 3
+          },
+          "64": {
+            "rate": 64.0,
+            "completed": 1920,
+            "duration_s": 30.099511616999962,
+            "request_throughput": 63.78841040449306,
+            "output_token_throughput": 8164.916531775111,
+            "goodput_req_s": 63.78841040449306,
+            "slo_attainment": 1.0,
+            "failed": 0,
+            "slo": {
+              "ttft_ms": 500.0,
+              "tpot_ms": 50.0
+            },
+            "text_chunks_per_token": 0.90999755859375,
+            "ttft_ms": {
+              "mean": 42.69544081510539,
+              "p50": 39.74051100004772,
+              "p90": 62.17661710001039,
+              "p95": 68.38673615002902,
+              "p99": 81.56394746004139
+            },
+            "tpot_ms": {
+              "mean": 4.075725393085627,
+              "p50": 4.064326015747886,
+              "p90": 4.511895197637704,
+              "p95": 4.665678229527807,
+              "p99": 4.8810933135433965
+            },
+            "itl_ms": {
+              "mean": 4.482321836226607,
+              "p50": 3.4385550000024523,
+              "p90": 10.442033999993328,
+              "p95": 11.227079999912348,
+              "p99": 12.42810700002792
+            },
+            "e2e_ms": {
+              "mean": 560.3125657369801,
+              "p50": 559.6512829999938,
+              "p90": 618.4718340000359,
+              "p95": 636.6226267499314,
+              "p99": 662.2830927599932
+            },
+            "send_lag_ms": {
+              "p50": 1.2053824528948098,
+              "max": 8.872439359070228
+            },
+            "sent_rate": 64.55386946255499,
+            "gpu": {
+              "samples": 31,
+              "sm_clock_mhz_min": 1785.0,
+              "sm_clock_mhz_p50": 1965.0,
+              "power_w_max": 579.66,
+              "temp_c_max": 63.0,
+              "clock_event_reasons": [
+                "0x0000000000000004"
+              ]
+            },
+            "position_in_repeat": 4
+          }
+        }
+      },
+      {
+        "order": [
+          128,
+          160,
+          192,
+          64,
+          96
+        ],
+        "warmup_rate": 64,
+        "runs": {
+          "128": {
+            "rate": 128.0,
+            "completed": 3000,
+            "duration_s": 31.32626548600001,
+            "request_throughput": 95.76628281276385,
+            "output_token_throughput": 12258.084200033773,
+            "goodput_req_s": 13.534967970870623,
+            "slo_attainment": 0.14133333333333334,
+            "failed": 0,
+            "slo": {
+              "ttft_ms": 500.0,
+              "tpot_ms": 50.0
+            },
+            "text_chunks_per_token": 0.6737682291666667,
+            "ttft_ms": {
+              "mean": 5321.732749262001,
+              "p50": 4777.166974000011,
+              "p90": 10894.905404300038,
+              "p95": 11215.457210149963,
+              "p99": 11839.751219919923
+            },
+            "tpot_ms": {
+              "mean": 15.858518094606312,
+              "p50": 13.363386618109649,
+              "p90": 36.95382274330819,
+              "p95": 39.07291511220413,
+              "p99": 39.87721621047244
+            },
+            "itl_ms": {
+              "mean": 23.627131253426523,
+              "p50": 19.26466499980961,
+              "p90": 37.45257599994147,
+              "p95": 40.33376499990027,
+              "p99": 80.06158473990125
+            },
+            "e2e_ms": {
+              "mean": 7335.764547277002,
+              "p50": 8785.851453999952,
+              "p90": 11792.304644300111,
+              "p95": 12248.776537750042,
+              "p99": 12887.30589816996
+            },
+            "send_lag_ms": {
+              "p50": 2.248957562210663,
+              "max": 107.97929636451542
+            },
+            "sent_rate": 133.84771348522094,
+            "gpu": {
+              "samples": 32,
+              "sm_clock_mhz_min": 1485.0,
+              "sm_clock_mhz_p50": 1965.0,
+              "power_w_max": 687.83,
+              "temp_c_max": 66.0,
+              "clock_event_reasons": [
+                "0x0000000000000004"
+              ]
+            },
+            "position_in_repeat": 0
+          },
+          "160": {
+            "rate": 160.0,
+            "completed": 3000,
+            "duration_s": 31.762873165999963,
+            "request_throughput": 94.44989388464076,
+            "output_token_throughput": 12089.586417234017,
+            "goodput_req_s": 6.580009273963307,
+            "slo_attainment": 0.06966666666666667,
+            "failed": 0,
+            "slo": {
+              "ttft_ms": 500.0,
+              "tpot_ms": 50.0
+            },
+            "text_chunks_per_token": 0.6631484375,
+            "ttft_ms": {
+              "mean": 7250.216808538333,
+              "p50": 6694.101185999898,
+              "p90": 14513.618439200036,
+              "p95": 15150.681978350009,
+              "p99": 17417.798614709947
+            },
+            "tpot_ms": {
+              "mean": 16.637568883656183,
+              "p50": 18.09277822440876,
+              "p90": 30.0915140283463,
+              "p95": 30.5566407618114,
+              "p99": 32.18226432472406
+            },
+            "itl_ms": {
+              "mean": 25.189505003687696,
+              "p50": 23.289281999950617,
+              "p90": 31.269578999945224,
+              "p95": 35.28330540007119,
+              "p99": 82.91444459992812
+            },
+            "e2e_ms": {
+              "mean": 9363.188056762667,
+              "p50": 8789.950360000035,
+              "p90": 15695.985832099996,
+              "p95": 16752.486403550083,
+              "p99": 17710.590441200035
+            },
+            "send_lag_ms": {
+              "p50": 2.9849594624664633,
+              "max": 438.33652681710333
+            },
+            "sent_rate": 156.51656824253376,
+            "gpu": {
+              "samples": 33,
+              "sm_clock_mhz_min": 1515.0,
+              "sm_clock_mhz_p50": 1965.0,
+              "power_w_max": 698.58,
+              "temp_c_max": 64.0,
+              "clock_event_reasons": [
+                "0x0000000000000004"
+              ]
+            },
+            "position_in_repeat": 1
+          },
+          "192": {
+            "rate": 192.0,
+            "completed": 3000,
+            "duration_s": 33.66953470699991,
+            "request_throughput": 89.10132041047477,
+            "output_token_throughput": 11404.96901254077,
+            "goodput_req_s": 4.1580616191554896,
+            "slo_attainment": 0.04666666666666667,
+            "failed": 0,
+            "slo": {
+              "ttft_ms": 500.0,
+              "tpot_ms": 50.0
+            },
+            "text_chunks_per_token": 0.7222317708333333,
+            "ttft_ms": {
+              "mean": 7951.021400521999,
+              "p50": 10156.260212000007,
+              "p90": 14691.006531000037,
+              "p95": 15816.506619899863,
+              "p99": 15909.55965082998
+            },
+            "tpot_ms": {
+              "mean": 40.5298623206798,
+              "p50": 43.86860152362178,
+              "p90": 85.98803767165428,
+              "p95": 86.9975727535421,
+              "p99": 87.54067274259843
+            },
+            "itl_ms": {
+              "mean": 56.287987198879485,
+              "p50": 54.293285000085234,
+              "p90": 89.245198000026,
+              "p95": 101.06263800007582,
+              "p99": 185.83277640005693
+            },
+            "e2e_ms": {
+              "mean": 13098.313915248335,
+              "p50": 12084.06492049994,
+              "p90": 20935.9339892,
+              "p95": 21046.426207849876,
+              "p99": 21098.286739110015
+            },
+            "send_lag_ms": {
+              "p50": 15.310556028078626,
+              "max": 1506.9445817336718
+            },
+            "sent_rate": 198.51545164829716,
+            "gpu": {
+              "samples": 35,
+              "sm_clock_mhz_min": 1455.0,
+              "sm_clock_mhz_p50": 1980.0,
+              "power_w_max": 694.39,
+              "temp_c_max": 66.0,
+              "clock_event_reasons": [
+                "0x0000000000000004"
+              ]
+            },
+            "position_in_repeat": 2
+          },
+          "64": {
+            "rate": 64.0,
+            "completed": 1920,
+            "duration_s": 30.146172623999973,
+            "request_throughput": 63.689677092588845,
+            "output_token_throughput": 8152.278667851372,
+            "goodput_req_s": 63.689677092588845,
+            "slo_attainment": 1.0,
+            "failed": 0,
+            "slo": {
+              "ttft_ms": 500.0,
+              "tpot_ms": 50.0
+            },
+            "text_chunks_per_token": 0.8909708658854166,
+            "ttft_ms": {
+              "mean": 43.30169883906324,
+              "p50": 39.82911750006224,
+              "p90": 63.69465890013544,
+              "p95": 70.24822715014807,
+              "p99": 80.36002453999572
+            },
+            "tpot_ms": {
+              "mean": 4.085890080618474,
+              "p50": 4.081947988188547,
+              "p90": 4.501715577951859,
+              "p95": 4.643234173622068,
+              "p99": 4.9015462514179
+            },
+            "itl_ms": {
+              "mean": 4.590308172305322,
+              "p50": 3.4766279998166283,
+              "p90": 10.542304399996285,
+              "p95": 11.320801799956824,
+              "p99": 12.663770799981647
+            },
+            "e2e_ms": {
+              "mean": 562.2097390776094,
+              "p50": 562.0083605000445,
+              "p90": 618.769045400154,
+              "p95": 637.0975362000308,
+              "p99": 674.0184799101166
+            },
+            "send_lag_ms": {
+              "p50": 1.1283439365019632,
+              "max": 6.583546316413447
+            },
+            "sent_rate": 64.40015847744027,
+            "gpu": {
+              "samples": 31,
+              "sm_clock_mhz_min": 1725.0,
+              "sm_clock_mhz_p50": 1965.0,
+              "power_w_max": 585.42,
+              "temp_c_max": 62.0,
+              "clock_event_reasons": [
+                "0x0000000000000004"
+              ]
+            },
+            "position_in_repeat": 3
+          },
+          "96": {
+            "rate": 96.0,
+            "completed": 2880,
+            "duration_s": 29.31529397899999,
+            "request_throughput": 98.2422349938939,
+            "output_token_throughput": 12575.00607921842,
+            "goodput_req_s": 98.2422349938939,
+            "slo_attainment": 1.0,
+            "failed": 0,
+            "slo": {
+              "ttft_ms": 500.0,
+              "tpot_ms": 50.0
+            },
+            "text_chunks_per_token": 0.5973768446180555,
+            "ttft_ms": {
+              "mean": 77.6098167329863,
+              "p50": 71.71856849993219,
+              "p90": 121.2350070002003,
+              "p95": 133.33232759995326,
+              "p99": 154.76808029004133
+            },
+            "tpot_ms": {
+              "mean": 5.418443606553476,
+              "p50": 5.4466839527558335,
+              "p90": 6.230733731497349,
+              "p95": 6.522476857480081,
+              "p99": 7.075058911968737
+            },
+            "itl_ms": {
+              "mean": 9.11878756738613,
+              "p50": 8.544189999838636,
+              "p90": 13.40806099983638,
+              "p95": 15.076334000059441,
+              "p99": 22.232733199953156
+            },
+            "e2e_ms": {
+              "mean": 765.7521547652777,
+              "p50": 766.6313200001014,
+              "p90": 887.7109093000172,
+              "p95": 925.0361934499894,
+              "p99": 990.9441808199972
+            },
+            "send_lag_ms": {
+              "p50": 1.2548298016241688,
+              "max": 13.932680898879113
+            },
+            "sent_rate": 99.85545659059542,
+            "gpu": {
+              "samples": 30,
+              "sm_clock_mhz_min": 1575.0,
+              "sm_clock_mhz_p50": 1935.0,
+              "power_w_max": 644.96,
+              "temp_c_max": 65.0,
+              "clock_event_reasons": [
+                "0x0000000000000004"
+              ]
+            },
+            "position_in_repeat": 4
+          }
+        }
+      }
+    ]
+  },
+  "knee_wall_s": 855.0,
+  "env_budget_long_knee": {
+    "gpu": "NVIDIA H100 80GB HBM3, 81559 MiB, 610.57.04",
+    "vllm": "0.32.0",
+    "model": "google/gemma-2b-it",
+    "dtype": "float16",
+    "slo": {
+      "ttft_ms": 500,
+      "tpot_ms": 50
+    },
+    "slo_long": {
+      "ttft_ms": 2000,
+      "tpot_ms": 50
+    },
+    "max_tokens": 128,
+    "max_tokens_long": 1024
+  }
+}
