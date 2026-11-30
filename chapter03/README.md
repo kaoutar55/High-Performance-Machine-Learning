@@ -35,3 +35,7 @@ The print chapter refers to the material below.
   [`chapter03_solutions.ipynb`](chapter03_solutions.ipynb). The notebook headings use the exercise titles of the book.
 - The list of the book's 51 Performance Engineering Principles, with the chapter that states each one:
   [`docs/principles.md`](../docs/principles.md).
+- The DataLoader sweep of Table 3.7 at steady state (H100, GPU cluster node, 17 cores, 29 November 2026):
+  [`results/dataloader_steady_state_h100_2026-11-29.json`](results/dataloader_steady_state_h100_2026-11-29.json)
+  (`dataloader_steady_state.py`). After the first batch, 8 workers fed 1,079 chunks/s against 1,082 for 4; the 8-worker
+  loss in Table 3.7 comes from starting the workers.

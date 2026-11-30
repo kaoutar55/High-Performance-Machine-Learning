@@ -42,6 +42,9 @@ collectives of a sharded matrix multiplication.
 | `results/cluster_h100_2026-11-23/` | H100 80GB SXM, GPU cluster node (2 x Intel Xeon Platinum 8468, 16 cores): both models, eager, `torch.compile`, vLLM BF16 and FP8, median of 3, with logs. Source of the H100 rows in Tables 11.8 to 11.10; the two Modal sessions show how much the eager and compiled rows depend on the host |
 | `results/colab_tpu_v6e1_*.json`, `results/colab_tpu_v5e1_*.json` | TPU v6e and v5e (Colab): TorchTPU rows and repeats |
 | `results/colab_tpu_v5e1_jax_2026-11-16.json` | TPU v5e: JAX rows and the precision comparison |
+| `results/parity_200_h100_2026-11-29.json` | H100 80GB SXM, GPU cluster node, 29 November 2026: FP8 against BF16 top-1 agreement over 256 prompts (Gemma-2B 98.60%, Llama-3.1-8B 98.87%), the repeat reported with Table 11.10 |
+| `results/table11_4_repeats_h100_2026-11-29.json` | H100 80GB SXM, GPU cluster node, 29 November 2026: three sessions per mode of the determinism experiment (Table 11.4 H100 rows) |
+| `results/h100_vs_h200_decode_2026-11-29.json` | H100 80GB and H200, GPU cluster node, 29 November 2026: batch-1 compiled decode (Chapter 4 loop) of both models; Llama-3.1-8B 1.21 times faster on the H200 against 1.43 from the bandwidth ratio, Gemma-2B 1.01 |
 | `results/cluster_jax_shard_2026-11-19.json` | JAX sharding check on 8 CPU devices: output sharding and the collectives in the compiled program |
 
 Each result file records the GPU or TPU, the driver and the package versions.

@@ -58,6 +58,25 @@ What each variant is, and which GPU runs it, is listed at the top of `modal_quan
   first line, and token F1), paired with the 16-bit model on the same 200 held-out prompts, with flips.
 - Every A100 result comes from the SXM4 card; the scripts reject a PCIe A100 and retry.
 
+## Follow-up runs on a GPU cluster node (29 November 2026)
+
+One H100 80GB HBM3, vLLM 0.32.0, results in [`results/group2_2026-11-29/`](results/group2_2026-11-29/):
+
+- `capacity_interleaved_h100.json`: 16-bit and FP8 W8A8 models alternated in one session, three repeats, finer grid.
+  Gemma-2B met the objectives for every request at every rate from 96 to 136 req/s in FP16 and FP8 W8A8, so its
+  capacity on this node is at least 136 in both formats (the 96 of Chapter 8 did not reproduce, and the grid does not
+  compare the formats). Llama-3.1-8B: 48 req/s in BF16 (52 failed one of three repeats) and 60 to 68 in FP8 W8A8 (64 failed
+  one repeat, 68 passed all three). The published gain of 48 to 64 req/s comes from the Modal sweep of 26 October 2026.
+- `kv_scale_check_h100.json` and `kv_scale_log_lines_*.txt`: vLLM loaded the calibrated FP8 KV scales of
+  `fp8_dynamic_kv` in all 32 layers with the checkpoint's values (`kv_scale_check.py`).
+- `awq_calibration_slices_h100.json`: Llama-3.1-8B W4A16 AWQ from two different 128-prompt RAG slices
+  (`awq_calib_slice.py`): KL 0.0406 and 0.0406, WikiText word perplexity 9.56 and 9.55, against 0.0405 and 9.549 for
+  the 512-prompt build. Only RAG calibration data were used, so the dependence on the calibration domain is not measured.
+
+With vLLM 0.33.0 on the same kind of node, [`results/bytes_vs_tpot_h100_2026-11-29.json`](results/bytes_vs_tpot_h100_2026-11-29.json)
+compares the bytes each Llama-3.1-8B decode step reads with the batch-1 TPOT (`weight_bytes.py`): the weight reads were 69%, 56%
+and 33% of TPOT in BF16, FP8 and INT4 AWQ (Machete kernel), and AWQ decoded at 4.23 ms per token against 4.30 ms for FP8.
+
 ## Online resources
 
 The print chapter refers to the material below. Reference numbers in brackets are those of the chapter's reference

@@ -41,7 +41,8 @@ so that one copy of the base weights serves all of them. Measure TPOT, capacity 
 version you deploy, with the number of distinct adapters per batch that your traffic produces.
 
 **Explanation.** In Table 10.13 (vLLM 0.33.0, H100) the merged adapter matched the base model (6.45 against 6.47 ms
-TPOT, 64 requests per second), one unmerged adapter raised TPOT by 22% and lowered capacity to 48, and 16 distinct
+TPOT, and at least 64 requests per second, a lower bound set by the benchmark client), one unmerged adapter raised TPOT
+by 22% and lowered the measured capacity to 48, and 16 distinct
 adapters per batch lowered capacity to 24 (*Serving fine-tuned adapters*, *Results: serving the adapters*,
 Principle #39).
 

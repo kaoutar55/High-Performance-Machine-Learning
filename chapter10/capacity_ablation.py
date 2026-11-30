@@ -21,8 +21,18 @@ Server: vllm serve MODEL --dtype bfloat16 --max-model-len 4096, prefix caching o
 sweeps every rate in ascending order; repeats 2 and 3 run the rates around repeat 1's knee in a rotated order.
 Each repeat starts a fresh server and warms it up for 60 s at the lowest rate (as Chapter 8's knee study).
 
+Cell D10 (added 2026-11-29) is cell D with serve_bench.sweep()'s prompt choice and arrival times: for each rate a
+fresh random.Random(0) draws an exponential gap and then a prompt (random.choice, with replacement) per request, for
+60 s of arrivals, so every rate and every repeat sends the same prompt sequence, as in Chapter 10. Requests still go
+through loadgen.one_request() on an absolute clock, after the same 60 s warm-up. Rates 64, 72, 80 and 88; repeats 2
+and 3 run the knee rate and the first failing rate. The subcommand ch10client then runs serve_bench.py's own client
+(chat endpoint, httpx, its 20 single requests and no warm-up) at 80 req/s on a fresh server, twice in a row on the
+same server (cold, then warm prefix cache), and records per-request times, exceptions, send lag and client CPU time.
+
     python capacity_ablation.py prep --ch8 prompts_single.jsonl --hotpot eval.jsonl --out DIR
     python capacity_ablation.py cell --cell A --prompts DIR/ch8.jsonl --out raw/A.json [--deadline EPOCH]
+    python capacity_ablation.py cell --cell D10 --prompts DIR/hotpot.jsonl --out raw/D10.json
+    python capacity_ablation.py ch10client --rate 80 --out raw/ch10client.json
 """
 import argparse
 import asyncio
@@ -45,8 +55,9 @@ RATES = [32, 40, 48, 56, 64, 72, 80]
 SLO_TTFT_MS, SLO_TPOT_MS, MAX_TOKENS = 500, 50, 128
 SECONDS_PER_RATE, WARMUP_S, REPEATS = 60, 60, 3
 CELLS = {"A": ("ch8", False), "B": ("ch8", True), "C": ("hotpot", False), "D": ("hotpot", True),
-         # optional: D with serve_bench.sweep()'s prompt choice (random with replacement, one seed per rate)
+         # D with serve_bench.sweep()'s prompt choice and arrival times (random.Random(0) per rate)
          "D10": ("hotpot", True)}
+RATES_D10 = [64, 72, 80, 88]
 GPU_QUERY = "clocks.sm,clocks.mem,power.draw,temperature.gpu,clocks_event_reasons.active"
 
 
@@ -177,19 +188,33 @@ async def load(url, prompts, rate, num, offset, seed, seen, random_order=False):
     order = list(range(offset, len(prompts))) + list(range(offset))
     rng = random.Random(seed)
     pick = random.Random(seed + 1)
+    sched = None
+    if random_order == "serve_bench":     # serve_bench.sweep(): one Random(0) per rate, gap then choice, t < 60 s
+        r0, t, sched = random.Random(0), 0.0, []
+        while t < num / rate:
+            t += r0.expovariate(rate)
+            r0.choice([MODEL])                              # sweep() draws the model name first (one name)
+            sched.append((t, r0.randrange(len(prompts))))   # random.choice(seq) == seq[randrange(len(seq))]
+        num = len(sched)
     timeout = aiohttp.ClientTimeout(total=None, sock_read=600)
     recs, tasks = [], []
     async with aiohttp.ClientSession(timeout=timeout, connector=aiohttp.TCPConnector(limit=0)) as session:
         start = time.perf_counter()
         t_next, lags = 0.0, []
         for i in range(num):
-            if rate > 0 and i > 0:
+            if sched is not None:
+                t_next = sched[i][0]
+                delay = start + t_next - time.perf_counter()
+                if delay > 0:
+                    await asyncio.sleep(delay)
+            elif rate > 0 and i > 0:
                 t_next += rng.expovariate(rate)
                 delay = start + t_next - time.perf_counter()
                 if delay > 0:
                     await asyncio.sleep(delay)
             lags.append(time.perf_counter() - start - t_next)
-            idx = pick.randrange(len(prompts)) if random_order else order[i % len(order)]
+            idx = (sched[i][1] if sched is not None else
+                   pick.randrange(len(prompts)) if random_order else order[i % len(order)])
             recs.append({"prompt_idx": idx, "reused": idx in seen, "t_sched": t_next})
             seen.add(idx)
             tasks.append(asyncio.create_task(loadgen.one_request(session, url, MODEL, prompts[idx], MAX_TOKENS)))
@@ -222,6 +247,15 @@ def rules(recs, duration):
             "tpot_ms": {f"p{q}": loadgen.pct(tpot, q) for q in (50, 99)},
             "reused_prompt_share": sum(r["reused"] for r in recs) / max(n, 1),
             "text_chunks_per_token": sum(r.get("text_chunks", 0) for r in ok) / max(1, sum(r.get("out_tokens", 0) for r in ok))}
+
+
+def knee_rates_d10(rep1):
+    """The knee rate (highest passing) and the first failing rate of D10's grid; the top two if all pass."""
+    passing = [r for r in RATES_D10 if rep1.get(str(r), {}).get("share_ch8_rule", 0) >= 0.9]
+    if not passing:
+        return RATES_D10[:1]
+    i = RATES_D10.index(max(passing))
+    return RATES_D10[i:i + 2] if i + 1 < len(RATES_D10) else RATES_D10[-2:]
 
 
 def knee_rates(rep1):
@@ -258,17 +292,22 @@ def long_check(prompts_path, cell_a_json, out, deadline=None):
 
 def cell(name, prompts_path, out, deadline=None, long_check=False):
     kind, pc = CELLS[name]
-    rnd = name == "D10"
+    rnd = "serve_bench" if name == "D10" else False
+    grid = RATES_D10 if rnd else RATES
     prompts = [json.loads(l)["prompt"] for l in open(prompts_path)]
-    res = {"cell": name, "prompts": kind, "prefix_caching": pc, "prompt_order": "random" if rnd else "cyclic", "rates": RATES, "seconds_per_rate": SECONDS_PER_RATE,
-           "repeats": []}
+    res = {"cell": name, "prompts": kind, "prefix_caching": pc,
+           "prompt_order": "serve_bench.sweep(): random.Random(0) per rate, choice with replacement" if rnd else "cyclic",
+           "rates": grid, "seconds_per_rate": SECONDS_PER_RATE, "repeats": []}
 
     def save():
         json.dump(res, open(out, "w"), indent=1)
 
     rep1 = {}
-    for rep in range(1 if rnd else REPEATS):
-        rates = RATES if rep == 0 else (lambda k: k[rep:] + k[:rep])(knee_rates(rep1))
+    for rep in range(REPEATS):
+        if rnd:
+            rates = grid if rep == 0 else (lambda k: k[rep % len(k):] + k[:rep % len(k)])(knee_rates_d10(rep1))
+        else:
+            rates = RATES if rep == 0 else (lambda k: k[rep:] + k[:rep])(knee_rates(rep1))
         need = 120 + WARMUP_S + len(rates) * (SECONDS_PER_RATE + 15)
         if deadline and time.time() + need > deadline:
             res["repeats"].append({"repeat": rep + 1, "skipped": f"budget: needs about {need} s"})
@@ -318,7 +357,7 @@ def cell(name, prompts_path, out, deadline=None, long_check=False):
 
     def cap(rule, all_repeats):
         good = []
-        for rate in RATES:
+        for rate in grid:
             shares = [x["runs"][str(rate)][rule] for x in reps if str(rate) in x["runs"]]
             if not shares:
                 continue
@@ -326,15 +365,87 @@ def cell(name, prompts_path, out, deadline=None, long_check=False):
                 good.append(rate)
         return max(good) if good else None
     res["capacity"] = {"ch8_rule_all_repeats": cap("share_ch8_rule", True),
-                       "ch10_rule_repeat1": max([r for r in RATES if reps and reps[0]["runs"].get(str(r), {}).get("share_ch10_rule", 0) >= 0.9], default=None) if reps else None,
-                       "ch8_rule_repeat1": max([r for r in RATES if reps and reps[0]["runs"].get(str(r), {}).get("share_ch8_rule", 0) >= 0.9], default=None) if reps else None}
+                       "ch10_rule_repeat1": max([r for r in grid if reps and reps[0]["runs"].get(str(r), {}).get("share_ch10_rule", 0) >= 0.9], default=None) if reps else None,
+                       "ch8_rule_repeat1": max([r for r in grid if reps and reps[0]["runs"].get(str(r), {}).get("share_ch8_rule", 0) >= 0.9], default=None) if reps else None}
     save()
     print(json.dumps({"cell": name, "capacity": res["capacity"]}), flush=True)
 
 
+def ch10client(rate, out):
+    """serve_bench.py's own client, unchanged, at one rate: its server (prefix caching on, --max-model-len 4096), its
+    20 single requests for TPOT, then sweep() at `rate` twice on the same server (cold, then warm prefix cache).
+    serve_bench.one() is wrapped to record each request's start time, result or exception; the intended arrival
+    times are regenerated from sweep()'s Random(0), so the send lag of the client is known."""
+    import httpx
+    sys.path.insert(0, HERE)
+    import serve_bench as sb
+    from common import MODELS, DATA, for_model
+    prompts = [{**r, "messages": for_model("llama-3.1-8b", r["messages"])}
+               for r in [json.loads(l) for l in open(f"{DATA}/eval.jsonl")][:500]]
+    recs, orig_one = [], sb.one
+
+    async def one(client, name, messages, max_tokens=128):
+        rec = {"t_start": time.perf_counter()}
+        recs.append(rec)
+        try:
+            a, b = await orig_one(client, name, messages, max_tokens)
+            rec.update({"ttft": a, "tpot10": b})
+            return a, b
+        except Exception as e:  # noqa: BLE001
+            rec["error"] = type(e).__name__ + ": " + str(e)[:120]
+            raise
+    sb.one = one
+    r0, t, intended = random.Random(0), 0.0, []
+    while t < 60:
+        t += r0.expovariate(rate); r0.choice([0]); r0.choice(prompts); intended.append(t)
+    p = sb.start_server("llama-3.1-8b", None, "base", 1, 16)
+    res = {"client": "serve_bench.py (httpx AsyncClient, max_connections 2000, chat endpoint, timeout 120 s)",
+           "rate": rate, "server_cmd": "vllm serve meta-llama/Llama-3.1-8B-Instruct --max-model-len 4096 --enable-prefix-caching",
+           "runs": []}
+    try:
+        name = MODELS["llama-3.1-8b"]
+        single = [asyncio.run(orig_one(httpx.AsyncClient(), name, prompts[i]["messages"])) for i in range(20)]
+        res["single_tpot_ms_median"] = sorted(b for _, b in single)[10] * 1000
+        for label in ("cold", "warm"):
+            recs.clear()
+            cpu0, w0 = time.process_time(), time.perf_counter()
+            sw = asyncio.run(sb.sweep([name], prompts, [float(rate)]))
+            cpu, wall = time.process_time() - cpu0, time.perf_counter() - w0
+            t0 = min(r["t_start"] for r in recs)
+            starts = sorted(r["t_start"] - t0 for r in recs)
+            lags = [s_ - (i_ - intended[0]) for s_, i_ in zip(starts, intended)]
+            errs = {}
+            for r in recs:
+                if "error" in r:
+                    k = r["error"].split(":")[0]
+                    errs[k] = errs.get(k, 0) + 1
+            good = [r for r in recs if "error" not in r]
+            ttft = sorted(r["ttft"] * 1e3 for r in good)
+            tp = sorted(r["tpot10"] * 1e3 for r in good)
+            v = sw[float(rate)]
+            res["runs"].append({
+                "label": label, "goodput_share_serve_bench": v["goodput_share"], "ttft_p90_ms_serve_bench": v["ttft_p90_ms"],
+                "requests": len(recs), "errors": errs, "intended_requests": len(intended),
+                "achieved_send_rate": len(starts) / starts[-1] if starts and starts[-1] > 0 else None,
+                "send_lag_s": {"p50": loadgen.pct(lags, 50), "p90": loadgen.pct(lags, 90), "max": max(lags) if lags else None},
+                "ttft_ms": {f"p{q}": loadgen.pct(ttft, q) for q in (50, 90, 99)},
+                "tpot_ms_serve_bench": {f"p{q}": loadgen.pct(tp, q) for q in (50, 90, 99)},
+                "share_ttft_ok": sum(r["ttft"] <= 0.5 for r in good) / max(len(recs), 1),
+                "share_tpot_ok": sum(r["tpot10"] <= 0.05 for r in good) / max(len(recs), 1),
+                "client_cpu_s": cpu, "wall_s": wall, "client_cpu_share_of_one_core": cpu / wall,
+                "records": [{k: (round(x - t0, 4) if k == "t_start" else round(x, 5) if isinstance(x, float) else x)
+                             for k, x in r.items()} for r in recs]})
+            print(json.dumps({k: res["runs"][-1][k] for k in ("label", "goodput_share_serve_bench", "requests", "errors",
+                                                              "achieved_send_rate", "send_lag_s", "client_cpu_share_of_one_core")}), flush=True)
+    finally:
+        p.terminate()
+    json.dump(res, open(out, "w"), indent=1)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["prep", "cell", "check120"])
+    ap.add_argument("what", choices=["prep", "cell", "check120", "ch10client"])
+    ap.add_argument("--rate", type=float, default=80)
     ap.add_argument("--cell-a-json")
     ap.add_argument("--ch8")
     ap.add_argument("--hotpot")
@@ -346,6 +457,8 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.what == "prep":
         prep(a.ch8, a.hotpot, a.out)
+    elif a.what == "ch10client":
+        ch10client(a.rate, a.out)
     elif a.what == "check120":
         long_check(a.prompts, a.cell_a_json, a.out, a.deadline)
     else:

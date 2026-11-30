@@ -79,6 +79,9 @@ fusion) 60.3, page image in 4 bits 69.3. Recall@5: 40.7, 60.2, 52.0, 60.1.
 | E7 | 4-bit page retriever on the generator's GPU, compiled | 42.7 | 3.0 / 6.0 | 4.2 | 71 | 2.1 | 4 | 1 | 0.25 |
 
 E6 was run at the two lowest rates only, so its goodput and GPU-seconds per task are not comparable with the other rows.
+The goodputs are grid values. On 29 November 2026 E3 (96.6, 97.0 and 98.6% of tasks within 20 s) and E7 (100% in all three
+repeats) also passed at 6 tasks/s, so both reach at least 6 tasks/s and E7 uses at most 0.17 GPU-seconds per task
+(`results/group1_2026-11-29/`).
 
 ### Scale-out and routing (E8, E7 configuration, one repeat)
 
@@ -125,7 +128,14 @@ free at vLLM start-up, 37.9 GiB requested), so the L40S row uses 0.70. L40S and 
 | R2: `VLLM_BATCH_INVARIANT=1` on E7 | goodput change 0% (4 tasks/s in both); p50 at goodput +14%; identical answers across load 18.8% (17.9% without) |
 
 Answers repeat between runs at 0.5 tasks/s in 53-59% of tasks for E2-E4 and in 20-26% from E5 on (FP8 weights and FP8
-KV cache), with or without batch invariance.
+KV cache); R2 ran batch invariance on E7 only, where it left agreement unchanged. A replay of 100 E7 questions (29 November 2026) found the retrieval service
+deterministic (130 of 130 recorded calls identical); with retrieval fixed, two runs agreed on 41% of answers at 0.5 tasks/s and
+91% with one task at a time, against 19% with the live service (`results/group1_2026-11-29/summary.json`, key `replay`).
+A second replay session the same day, without the retriever process, gave 19% at 0.5 tasks/s with the default kernels (the
+41% did not reproduce), 20% with `VLLM_BATCH_INVARIANT=1` and 91% with the flag and one task at a time; with the flag, 20 of the
+80 differing questions already differed in the first model call. The flag kept the FLASH_ATTN backend and replaced the
+BF16 matmuls with a Triton kernel, while the FP8 linear layers ran the same block-scaled DeepGEMM kernel in both modes, so this session
+did not isolate the remaining load-dependent cause; the BF16 replay below places it in the FP8 path (`results/batch_invariance_replay_2026-11-29/`, `E7_divergence.json`).
 
 ### Result files
 
@@ -137,6 +147,9 @@ KV cache), with or without batch invariance.
 | `results/E8_*`, `results/R1_*`, `results/R2.json`, `results/R0*.json` | scale-out, regression gate, batch invariance, retrieval |
 | `results/e9_modal/`, `results/E9.json` | GPU choice (L40S and A100 on Modal) |
 | `results/judge_agreement.json` | second-judge and human check of the verdicts |
+| `results/group1_2026-11-29/` | E7 replay with fixed retrieval; E3 and E7 at 6 tasks/s (`summary.json`, per-task records, pip freezes) |
+| `results/batch_invariance_replay_2026-11-29/` | E7 replay with recorded retrieval, default and `VLLM_BATCH_INVARIANT=1`, every model call logged (`E7_divergence.json`) |
+| `results/energy_per_token_h100_2026-11-29.json` | GPU board energy per output token (NVML) for Gemma-2B and Llama-3.1-8B in vLLM 0.33.0 on one H100 (`energy_per_token.py`) |
 
 Traces (`*_trace.jsonl`) are not in the repository.
 
@@ -145,7 +158,8 @@ Traces (`*_trace.jsonl`) are not in the repository.
 The print chapter refers to the material below. Reference numbers are those of the chapter.
 
 - [`online_resources.md`](online_resources.md): the final quiz answers and the full reference list of the chapter,
-  numbered as in the text. The answers are also in [`knowledge_check_solutions.md`](knowledge_check_solutions.md).
+  numbered as in the text, and the energy and replay measurements of November 2026 (section *Additional measurements
+  (November 2026)*). The answers are also in [`knowledge_check_solutions.md`](knowledge_check_solutions.md).
 - The list of the book's 51 Performance Engineering Principles, with the chapter that states each one:
   [`docs/principles.md`](../docs/principles.md).
 - The follow-up run of 28 November 2026 (accuracy on the 842 unique questions for E0, E0s and E7, and the E0s
@@ -250,3 +264,12 @@ vLLM provided batch invariance as a beta feature (`VLLM_BATCH_INVARIANT=1`) on N
 and newer and on recent AMD GPUs. With tensor parallelism it disabled some custom all-reduce implementations (vLLM
 Project, "Batch Invariance", vLLM documentation, accessed 7 November 2026,
 https://docs.vllm.ai/en/latest/features/batch_invariance/).
+
+### BF16 batch-invariance replay (30 November 2026)
+
+`results/bf16_batch_invariance_replay_2026-11-30/`: the same 100 questions and recorded searches as the 29 November
+replay, served with BF16 weights and a BF16 KV cache on one H100 (vLLM 0.33.0). Identical answers between two loaded
+replays: 59% in default mode, 100% with `VLLM_BATCH_INVARIANT=1` (also with prefix caching and chunked prefill off),
+against 20% for the FP8 configuration with the same setting. The load-dependent differences of the final configuration
+come from its FP8 path. In vLLM 0.33.0, `VLLM_BATCH_INVARIANT=1` turns on the breakable CUDA graph runner for this model,
+which crashed under load; set `VLLM_USE_BREAKABLE_CUDAGRAPH=0`.

@@ -61,6 +61,12 @@ The values Chapter 5 uses for occupancy, Roofline and Tensor Core reasoning (NVI
 The print chapter refers to the material below.
 
 - Knowledge check answers: [`knowledge_check_solutions.md`](knowledge_check_solutions.md).
+- Nsight Compute counters behind Table 5.9 (Gemma-2B-IT FP16, 512-token prompt, batch 1, H100 80GB, Nsight Compute 2025.4.1, 29 November 2026): [`results/ncu_h100_2026-11-29.csv`](results/ncu_h100_2026-11-29.csv), summary [`results/ncu_h100_2026-11-29.json`](results/ncu_h100_2026-11-29.json); scripts [`ncu_profile.py`](ncu_profile.py) and [`ncu_summarize.py`](ncu_summarize.py).
+- H100 measurements of 29 November 2026 (GPU cluster node, PyTorch 2.14.1), in the online resources section *Additional
+  measurements (November 2026)*: the empirical roofline (copy 3,027 GB/s, BF16 GEMM 803 TFLOP/s, ridge 265 FLOP/byte;
+  [`results/empirical_roofline_h100_2026-11-29.json`](results/empirical_roofline_h100_2026-11-29.json), `empirical_roofline.py`)
+  and the Llama-3.1-8B decode batch sweep with Nsight Compute counters of the projection GEMMs
+  ([`results/ridge_crossing_h100_2026-11-29/`](results/ridge_crossing_h100_2026-11-29/), `decode_batch_step.py`, `ncu_proj_gemm.py`).
 - The chapter's eight hands-on exercises and the references cited in the chapter, numbered as in the text, are in the
   book's online resources:
   - Exercise 5.1: Occupancy is not utilization

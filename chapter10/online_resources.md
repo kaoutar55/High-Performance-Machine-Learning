@@ -47,7 +47,8 @@ so that one copy of the base weights serves all of them. Measure TPOT, capacity 
 version you deploy, with the number of distinct adapters per batch that your traffic produces.
 
 **Explanation.** In Table 10.13 (vLLM 0.33.0, H100) the merged adapter matched the base model (6.45 against 6.47 ms
-TPOT, 64 requests per second), one unmerged adapter raised TPOT by 22% and lowered capacity to 48, and 16 distinct
+TPOT, and at least 64 requests per second, a lower bound set by the benchmark client), one unmerged adapter raised TPOT
+by 22% and lowered the measured capacity to 48, and 16 distinct
 adapters per batch lowered capacity to 24 (*Serving fine-tuned adapters*, *Results: serving the adapters*,
 Principle #39).
 
@@ -219,6 +220,22 @@ def gate(r, min_gain, max_drop, max_kl, max_tpot_ratio):
 **Measure:** Record each gate quantity with its paired standard error, the KL divergence in nats per token, the TPOT and capacity from `serve_bench.py`, and the items that Table 10.8 lists: base model and revision, data version, recipe, seed and library versions.
 
 **Check:** Compare the measured changes with Table 10.11 and with your thresholds. A drop smaller than about two paired standard errors is not established by one seed at these item counts; rerun with more items (`--limit`) or more seeds before a candidate passes or fails on it. A large KL divergence with small changes in the task scores points to a change in answer format or length: compare the generations of the base model and the candidate on the KL prompt set.
+
+## Forgetting results over three training seeds
+
+Table 10.17 gives the means and standard deviations over three training seeds behind Table 10.11, with both GSM8K filters. The new seeds and the GSM8K evaluations ran on H100 80GB GPUs of a GPU cluster node on 29 November 2026 (Llama-3.1-8B full fine-tuning on two GPUs with FSDP), with PyTorch 2.14.0, transformers 5.23, PEFT 0.21.2 and TRL 1.17.1 for training, and vLLM 0.33.0 with lm-evaluation-harness 0.4.13 for evaluation. On all 1,319 GSM8K test problems the base models scored 80.3% (strict match) and 84.5% (flexible extract) for Llama-3.1-8B-Instruct, and 7.0% and 10.7% for Gemma-2B-IT. The three-task average is the mean change on GSM8K with flexible extract, IFEval and ARC-C. Seed 0 of Llama-3.1-8B full fine-tuning was retrained for this table, and MMLU, run for seed 0 only, is in Table 10.11. Data: [`results/forgetting_3seeds_2026-11-29/forgetting_3seeds.json`](results/forgetting_3seeds_2026-11-29/forgetting_3seeds.json).
+
+**Table 10.17:** Change from the base model in percentage points as mean (standard deviation) over three training seeds, and KL divergence from the base model in nats per token.
+
+| Model | Variant | HotpotQA EM | Abstention F1 | GSM8K strict | GSM8K flexible | IFEval | ARC-C | Three-task average | KL vs base |
+|---|---|---|---|---|---|---|---|---|---|
+| Llama-3.1-8B | LoRA r=16 | +26.6 (0.4) | -8.1 (1.2) | -12.2 (0.5) | -10.0 (0.5) | -11.8 (1.4) | -1.3 (1.1) | -7.7 (1.0) | 0.865 (0.010) |
+| Llama-3.1-8B | LoRA r=16 + 10% general data | +25.9 (0.3) | -6.9 (1.9) | -17.7 (1.0) | -9.2 (0.3) | -21.1 (0.7) | -1.9 (0.9) | -10.7 (0.3) | 0.808 (0.015) |
+| Llama-3.1-8B | QLoRA r=16 | +26.3 (0.4) | -18.9 (6.0) | -8.2 (0.4) | -9.5 (0.1) | -7.9 (1.3) | -0.7 (1.1) | -6.1 (0.6) | 0.685 (0.010) |
+| Llama-3.1-8B | Full FT (FSDP, 2 GPUs) | +28.4 (0.8) | -5.5 (2.7) | -17.3 (1.5) | -17.1 (0.5) | -46.2 (5.5) | -4.2 (0.7) | -22.5 (2.0) | 1.062 (0.012) |
+| Gemma-2B | LoRA r=16 | +52.5 (0.2) | +13.5 (2.1) | -1.7 (1.4) | -3.4 (1.6) | -4.7 (0.6) | -2.5 (1.6) | -3.5 (0.9) | 0.912 (0.007) |
+| Gemma-2B | QLoRA r=16 | +50.8 (0.9) | +19.2 (4.0) | -0.9 (1.6) | -2.6 (1.8) | -4.7 (0.2) | -0.8 (1.2) | -2.7 (0.8) | 0.863 (0.007) |
+| Gemma-2B | Full FT | +53.8 (1.3) | +22.2 (0.5) | -0.4 (0.7) | -1.9 (0.6) | -3.2 (1.7) | +1.3 (0.2) | -1.3 (0.8) | 0.927 (0.009) |
 
 ## References
 

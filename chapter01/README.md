@@ -36,3 +36,6 @@ The print chapter refers to the material below.
   Section 6 of the lab notebook.
 - The list of the book's 51 Performance Engineering Principles, with the chapter that states each one:
   [`docs/principles.md`](../docs/principles.md).
+- Retrieval index scaling from the 2,000 lab passages to 1 million BGE-M3 vectors (29 November 2026):
+  [`online_resources.md`](online_resources.md), with the data in
+  [`results/index_scaling_2026-11-29.json`](results/index_scaling_2026-11-29.json).

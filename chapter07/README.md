@@ -6,6 +6,8 @@ Companion notebook for Chapter 7. It reproduces the chapter's quantitative resul
 
 - [`chapter07_companion.ipynb`](chapter07_companion.ipynb)
 - [`results/modal_results_2xa10g.txt`](results/modal_results_2xa10g.txt): raw output of the measured runs
+- [`results/nvlink_8xh100_2026-11-29/`](results/nvlink_8xh100_2026-11-29/): DDP, ZeRO-2 and FSDP on one 8 x H100 SXM node (Table 7.9)
+- [`results/allreduce_repeats_8xh100_2026-11-29.json`](results/allreduce_repeats_8xh100_2026-11-29.json): all-reduce sweep, three repeats, with NCCL's algorithm choice
 
 ## What you compute and measure
 
@@ -19,7 +21,7 @@ Companion notebook for Chapter 7. It reproduces the chapter's quantitative resul
 
 ## Hardware
 
-The measured cells were run on **two NVIDIA A10G GPUs (24 GB each, PCIe, no NVLink)** on Modal. The analytical cells run on CPU. On an NVLink node the DDP scaling numbers are higher; the chapter explains why the interconnect sets the ceiling.
+The measured cells were run on **two NVIDIA A10G GPUs (24 GB each, PCIe, no NVLink)** on Modal. The analytical cells run on CPU. Table 7.9 and the repeated all-reduce sweep were run with `strategies_train.py` and `allreduce_sweep.py` on one GPU cluster node with **8 NVIDIA H100 80GB HBM3 SXM GPUs** connected through NVSwitch (PyTorch 2.14.1, NCCL 2.30.7, 29 November 2026); both need 8 GPUs and `torchrun --nproc_per_node 8`. On an NVLink node the DDP scaling numbers are higher; the chapter explains why the interconnect sets the ceiling.
 
 ## Versions
 
@@ -43,6 +45,8 @@ The measured cells need at least two GPUs. The notebook gives the exact `torchru
 | `ddp_train.py` | DDP scaling study (throughput, peak memory, gradient check across ranks) |
 | `fsdp_train.py` | FSDP2 peak memory against the 16/N floor, with and without activation checkpointing |
 | `modal_run.py` | Runs the analytics and both studies on a two-GPU Modal container and writes `modal_results.txt` |
+| `strategies_train.py` | DDP, ZeRO-2 (FSDP2, `reshard_after_forward=False`) and FSDP on Llama-3.2-1B and -3B architectures: step time, MFU, peak memory, NCCL and exposed communication time (Table 7.9) |
+| `allreduce_sweep.py` | All-reduce bus bandwidth from 1 MiB to 1 GiB with NCCL's algorithm choice logged, default and forced Ring or NVLS |
 
 The analytical modules need only PyTorch and NumPy and run on CPU. Measured numbers vary with the GPU, the interconnect and the host; the recorded run is in `results/modal_results_2xa10g.txt`.
 
@@ -51,6 +55,7 @@ The analytical modules need only PyTorch and NumPy and run on CPU. Measured numb
 The print chapter refers to the material below.
 
 - Knowledge check answers: [`knowledge_check_solutions.md`](knowledge_check_solutions.md).
+- The full results of the 8 x H100 runs (Llama-3.2-1B and -3B, NCCL kernel time, repeat ranges) and the all-reduce algorithm choice by message size: [`online_resources.md`](online_resources.md).
 - The list of the book's 51 Performance Engineering Principles, with the chapter that states each one:
   [`docs/principles.md`](../docs/principles.md).
 

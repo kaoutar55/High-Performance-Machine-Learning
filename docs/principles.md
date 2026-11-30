@@ -85,7 +85,7 @@ Principles #24 to #30. Chapter page: [Chapter 8](book/chapter08.md).
 | 26 | Size a serving deployment by its KV cache capacity | Compute the KV bytes per token from the model configuration, multiply by the context you expect, and divide the memory left after the weights to get the number of requests the GPU can hold. |
 | 27 | Allocate the KV cache in fixed-size blocks and reuse cached prefixes | Fixed-size blocks waste at most one partial block per request and allow sharing; keep finished prefixes, order prompts so that the stable part comes first, and move cold caches to cheaper memory. |
 | 28 | Compare the memory traffic of an operator with the minimum its inputs and outputs require | Before optimizing arithmetic, compare the traffic an implementation generates with the minimum its inputs and outputs require. |
-| 29 | Use speculative decoding only when decode is memory-bound | Speculative decoding helps when decode is memory-bound, at small batch or long context, and costs throughput when the batch already saturates compute. |
+| 29 | Use speculative decoding only when decode is memory-bound | Speculative decoding helps when decode is memory-bound, at small batch or long context, and enough draft tokens are accepted to pay for drafting and verification; it costs throughput when the batch already saturates compute. |
 | 30 | Plan MoE memory by total parameters and MoE compute by active parameters | An MoE model must hold all experts but computes with few, so each expert sees a small share of every batch. |
 
 ## Chapter 9: Model Compression: Quantization and Sparsity

@@ -27,7 +27,9 @@ Each kernel is checked against a plain PyTorch reference at a dtype-appropriate 
 ## Versions
 
 The notebook is pinned to **PyTorch 2.14.1 and Triton 3.8.0**. The chapter's reference measurements were taken on
-an NVIDIA H100 80GB HBM3 on 24 November 2026; `results/ch6_2p14_h100_2026-11-24.json` holds them. The setup cell
+an NVIDIA H100 80GB HBM3 on 24 November 2026; `results/ch6_2p14_h100_2026-11-24.json` holds them. The Triton RMSNorm inside eager and compiled Gemma-2B decode
+(H100, 29 November 2026; compiled decode 3.88 ms per token, 4.17 ms with the Triton RMSNorm) is in
+`results/rmsnorm_in_compiled_decode_h100_2026-11-29.json` (script `scripts/ch6_rmsnorm_compiled_decode.py`). The setup cell
 stops with an error when it finds a different PyTorch and Triton pair, unless you set `CH6_ALLOW_OTHER_STACK=1`.
 Timings differ between GPUs and software releases.
 

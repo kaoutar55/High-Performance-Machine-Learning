@@ -39,7 +39,7 @@ Llama-3.2-1B and re-bases the same LoRA recipe onto the next generator, Qwen3-VL
 | Training recipe | 2 epochs, sequence length 1,024 with packing, batch 8 x 2 accumulation, cosine schedule, 3% warm-up, seed 0. Learning rate 2e-4 (Gemma-2B LoRA/QLoRA), 1e-4 (Llama-3.1-8B and Qwen3-VL-8B LoRA/QLoRA), 2e-5 (full fine-tuning). LoRA r = 16, alpha = 2r, all linear layers (language model only for Qwen3-VL) |
 | HotpotQA | exact match on the first 1,000 items of the evaluation split, greedy decoding |
 | Abstention | F1 of "not in context" on 500 SQuAD 2.0 items (answerable and unanswerable) |
-| Forgetting | lm-evaluation-harness through vLLM: GSM8K chain of thought 8-shot (250 items), IFEval (541, prompt-level strict), ARC-Challenge 0-shot (500), MMLU 5-shot (14,042) |
+| Forgetting | lm-evaluation-harness through vLLM: GSM8K chain of thought 8-shot (250 items in the seed-0 tables, mean of the strict-match and flexible-extract rows; all 1,319 items, flexible extract, in the three-seed table and in Table 10.11 of the book), IFEval (541, prompt-level strict), ARC-Challenge 0-shot (500), MMLU 5-shot (14,042) |
 | KL | per-token KL from the base model on the base model's top-20 tokens, 200 RAG prompts (rows 800-999 of the Chapter 8 workload) |
 | Serving | `vllm serve`, 500 HotpotQA prompts, Poisson arrivals at 4-192 req/s for 60 s each; objective TTFT <= 0.5 s and TPOT <= 50 ms; capacity = highest rate with >= 90% of requests within the objective |
 | Knowledge probe | 200 QA pairs about 60 Wikipedia articles created after 2024-01-01, closed book and with the article; LoRA trained 3 epochs on the article text |
@@ -53,7 +53,7 @@ Notes:
   because gemma-2b-it's generation config lists only `<eos>` as a stop token and a fine-tuned model otherwise starts
   a new turn after its answer. Llama and Qwen use their templates unchanged.
 - `train_peft.py` appends each example's `answer` as the assistant turn before training.
-- Evaluation sizes are smaller than the full splits for HotpotQA, abstention, GSM8K and ARC-C (see the table above).
+- Evaluation sizes are smaller than the full splits for HotpotQA, abstention and ARC-C, and for GSM8K in the seed-0 tables (see the table above); the three-seed forgetting table uses all 1,319 GSM8K problems.
 - A QLoRA adapter is evaluated unmerged on the BF16 base; merged into BF16 it gives a KL of 0.696 against 0.695
   unmerged and HotpotQA EM 62.2 against 62.1 (Llama-3.1-8B).
 - The student TPOT in the distillation table is measured on the H100. TPOT depends on the architecture and size of
@@ -81,6 +81,18 @@ Base models (H100, vLLM 0.33.0): HotpotQA EM 35.7 (Llama-3.1-8B) and 0.1 (Gemma-
 without fine-tuning); abstention F1 74.9 and 40.3; GSM8K 80.8 and 5.6; IFEval 74.1 and 23.7; ARC-C 51.2 and 35.2;
 MMLU 68.7 and 34.3.
 
+Exact match counts a full-sentence answer as wrong. Token F1 and answer containment from the saved predictions
+(`hotpot_metrics.py`, [`results/group2_2026-11-29/hotpot_metrics.json`](results/group2_2026-11-29/hotpot_metrics.json))
+separate format from content: with LoRA r=16, Gemma-2B's containment rose from 19.1 to 59.4 and its token F1 from 6.2
+to 66.7, so most of its exact-match gain is in answer content; Llama-3.1-8B's containment rose from 47.2 to 68.1.
+
+Answer-only loss (Gemma-2B LoRA r=16, `train_peft.py --answer-only-loss`, same data and 1,068 steps, 0.96% of tokens
+carry the loss, one H100 on a GPU cluster node, 29 November 2026,
+[`results/group2_2026-11-29/answer_only_loss_gemma2b_h100.json`](results/group2_2026-11-29/answer_only_loss_gemma2b_h100.json)),
+against the published whole-sequence adapter: HotpotQA EM 52.7 -> 58.7 (+6.0 ± 1.5), GSM8K 7.6 -> 1.2 (-6.4 ± 1.8;
+median response 5 words against 39, so the model stopped writing its reasoning), IFEval 17.9 -> 16.8 (-1.1 ± 1.8),
+ARC-C 33.0 -> 34.2 (+1.2 ± 2.0), knowledge-probe questions with the article in the prompt 72.5 -> 75.5.
+
 ### Training cost (H100)
 
 | Model | Method | Peak memory (GB) | Tokens/s | GPU-hours |
@@ -96,6 +108,8 @@ Cost of a run = GPU-hours x your price per GPU-hour.
 
 ### Quality, paired differences against the base model (points)
 
+Seed 0, GSM8K on 250 items (mean of the strict-match and flexible-extract rows). The book's Table 10.11 uses the three-seed means below.
+
 | Model | Variant | HotpotQA EM | Abstention F1 | GSM8K | IFEval | ARC-C | MMLU | Forgetting (mean) | KL vs base |
 |---|---|---|---|---|---|---|---|---|---|
 | Llama-3.1-8B | LoRA r=16 | +26.4 ± 1.7 | -8.4 | -8.4 ± 1.9 | -13.1 ± 2.1 | -2.4 ± 1.9 | -1.7 ± 0.3 | -6.4 ± 0.8 | 0.877 |
@@ -106,6 +120,20 @@ Cost of a run = GPU-hours x your price per GPU-hour.
 | Gemma-2B | Full FT | +55.1 ± 1.6 | +22.1 | +0.6 ± 1.4 | -4.4 ± 1.8 | +1.0 ± 1.8 | +1.8 ± 0.4 | -0.3 ± 0.7 | 0.938 |
 
 Forgetting (mean) averages GSM8K, IFEval, ARC-C and MMLU (5-shot, 14,042 items). In the rank sweep below it averages GSM8K, IFEval and ARC-C.
+
+### Forgetting over three seeds, full GSM8K (29 November 2026)
+
+Mean (SD over seeds 0, 1 and 2) of the difference from the base model in points; KL in nats per token. GSM8K on all 1,319 test problems with the strict-match and flexible-extract filters scored separately; the three-task average is the mean of GSM8K (flexible extract), IFEval and ARC-C. Seed 0 reuses the published runs where the settings match; Llama-3.1-8B full fine-tuning seed 0 was retrained, because its checkpoint no longer exists. MMLU is in the seed-0 table only. New seeds and the GSM8K evaluations ran on H100 80GB GPUs of a GPU cluster node (Llama-3.1-8B full fine-tuning on 2 GPUs with FSDP). Script: `forgetting_3seeds.py`; data: [`results/forgetting_3seeds_2026-11-29/forgetting_3seeds.json`](results/forgetting_3seeds_2026-11-29/forgetting_3seeds.json). On all 1,319 GSM8K problems the base models scored 80.3% (strict match) and 84.5% (flexible extract) for Llama-3.1-8B-Instruct, and 7.0% and 10.7% for Gemma-2B-IT.
+
+| Model | Variant | HotpotQA EM | Abstention F1 | GSM8K strict | GSM8K flexible | IFEval | ARC-C | Three-task average | KL vs base |
+|---|---|---|---|---|---|---|---|---|---|
+| Llama-3.1-8B | LoRA r=16 | +26.6 (0.4) | -8.1 (1.2) | -12.2 (0.5) | -10.0 (0.5) | -11.8 (1.4) | -1.3 (1.1) | -7.7 (1.0) | 0.865 (0.010) |
+| Llama-3.1-8B | LoRA r=16 + 10% general data | +25.9 (0.3) | -6.9 (1.9) | -17.7 (1.0) | -9.2 (0.3) | -21.1 (0.7) | -1.9 (0.9) | -10.7 (0.3) | 0.808 (0.015) |
+| Llama-3.1-8B | QLoRA r=16 | +26.3 (0.4) | -18.9 (6.0) | -8.2 (0.4) | -9.5 (0.1) | -7.9 (1.3) | -0.7 (1.1) | -6.1 (0.6) | 0.685 (0.010) |
+| Llama-3.1-8B | Full FT (FSDP, 2 GPUs) | +28.4 (0.8) | -5.5 (2.7) | -17.3 (1.5) | -17.1 (0.5) | -46.2 (5.5) | -4.2 (0.7) | -22.5 (2.0) | 1.062 (0.012) |
+| Gemma-2B | LoRA r=16 | +52.5 (0.2) | +13.5 (2.1) | -1.7 (1.4) | -3.4 (1.6) | -4.7 (0.6) | -2.5 (1.6) | -3.5 (0.9) | 0.912 (0.007) |
+| Gemma-2B | QLoRA r=16 | +50.8 (0.9) | +19.2 (4.0) | -0.9 (1.6) | -2.6 (1.8) | -4.7 (0.2) | -0.8 (1.2) | -2.7 (0.8) | 0.863 (0.007) |
+| Gemma-2B | Full FT | +53.8 (1.3) | +22.2 (0.5) | -0.4 (0.7) | -1.9 (0.6) | -3.2 (1.7) | +1.3 (0.2) | -1.3 (0.8) | 0.927 (0.009) |
 
 ### Rank sweep (Gemma-2B LoRA, differences against the base model)
 
@@ -136,6 +164,10 @@ rsLoRA at rank 256 diverged at the shared learning rate of 2e-4 (its scale facto
 | Unmerged, 1 adapter | 7.86 | 48 | 71 |
 | Unmerged, 4 adapters | 8.18 | 32 | 145 |
 | Unmerged, 16 adapters | 8.23 | 24 | 186 |
+
+The base and merged capacities are lower bounds set by the benchmark client: on 29 November 2026 the server met the
+objectives at 64 to 88 req/s with Chapter 8's load generator, while `serve_bench.py`'s client sent 54 of 80 req/s
+(key `cell_D10` of `results/capacity_ablation_h100_2026-11-28.json`). The unmerged-adapter rows were not re-tested.
 
 ### Distillation (teacher: merged Llama-3.1-8B LoRA)
 
@@ -187,7 +219,7 @@ adapters; PiSSA is converted to a rank-32 LoRA on the original weights with PEFT
 | DoRA r=16 (merged) | +52.6 ± 1.6 | +13.0 | -1.0 ± 1.4 | -2.8 ± 2.0 | -2.6 ± 1.9 | 0.928 | 11.0 | 6,085 |
 | PiSSA r=16 (converted to LoRA r=32) | +53.0 ± 1.6 | +24.2 | -3.6 ± 1.4 | -7.4 ± 2.0 | -4.4 ± 2.0 | 1.011 | 8.4 | 10,719 |
 
-Llama-3.1-8B full fine-tuning (2 H100, FSDP): HotpotQA EM 65.6 (+29.9 ± 1.8), abstention F1 -2.6,
+Llama-3.1-8B full fine-tuning (2 H100, FSDP; published seed-0 run, GSM8K on 250 items; the three-seed table above uses a retrained seed 0): HotpotQA EM 65.6 (+29.9 ± 1.8), abstention F1 -2.6,
 GSM8K -13.8 ± 2.0, IFEval -44.7 ± 2.5, ARC-C -3.0 ± 2.0, KL 1.12.
 
 ### T4 and A100 runs (Modal)
@@ -211,6 +243,7 @@ On the T4, `train_peft.py` trains in FP16 (BF16 matmuls need compute capability 
 |---|---|
 | `results/ch10_results.json` | all tables above, in the schema of `collect_results.py` |
 | `results/ch10_phase2.json` | seeds, learning rates, DoRA, PiSSA, Llama full fine-tuning |
+| `results/forgetting_3seeds_2026-11-29/forgetting_3seeds.json` | forgetting table over three seeds with full GSM8K (Table 10.11 of the book and Table 10.17 of the online resources), with training and evaluation pip freezes |
 | `results/eval/` | per-item HotpotQA, abstention and probe results for each run |
 | `results/lmeval/<run>/` | lm-evaluation-harness results and per-sample logs (GSM8K, IFEval, ARC-C) |
 | `results/serve/` | serving benchmarks, including the TPOT of each student |
@@ -228,7 +261,8 @@ The print chapter refers to the material below.
   numbered as in the text. The answers are also in [`knowledge_check_solutions.md`](knowledge_check_solutions.md).
 - The capacity ablation of 28 November 2026 (Chapter 8 against Chapter 10 prompts, prefix caching off and on, one
   H100): [`results/capacity_ablation_h100_2026-11-28.json`](results/capacity_ablation_h100_2026-11-28.json), driver
-  [`capacity_ablation.py`](capacity_ablation.py).
+  [`capacity_ablation.py`](capacity_ablation.py). Cell D10 of 29 November 2026 (Chapter 10's prompt order through Chapter 8's
+  load generator, and Chapter 10's own client at 80 req/s) is under the key `cell_D10` of the same file.
 - The list of the book's 51 Performance Engineering Principles, with the chapter that states each one:
   [`docs/principles.md`](../docs/principles.md).
 

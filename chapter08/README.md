@@ -66,6 +66,30 @@ Compare the ordering of the stacks and each value's ratio to the weight-read flo
 and package versions with every result (the scripts in this folder do), and repeat each measurement at least three
 times before comparing it with the book.
 
+## Follow-up runs on a GPU cluster node (29 November 2026)
+
+One H100 80GB HBM3 per job, vLLM 0.32.0 (the chapter's version), results in
+[`results/group2_2026-11-29/`](results/group2_2026-11-29/):
+
+- `table8_9_repeats_h100.json`: three repeats of the H100 column of Table 8.8 (prefix caching, token budget, n-gram
+  speculation). Every run met both objectives for every request, and each effect larger than the range of the repeats
+  kept its direction. The same file adds the Gemma-2B speculation study with the end-of-sequence token honoured
+  (`loadgen.py --honor-eos`): n-gram speculation accepted 6% of drafted tokens and raised the TPOT p50 from 2.42 to
+  2.97 ms. The Gemma speculation gain of Table 8.8 depends on `ignore_eos`, which every load study of the chapter uses.
+- `client_cpu_h100.json`: the load generator used 0.17 to 0.38 of one CPU core at 48 to 112 req/s, with a median send
+  lag of 0.2 to 0.5 ms; pinning it to two cores (`taskset`) changed no outcome. Gemma-2B met the objectives for every
+  request at 112 req/s on this node.
+- `table8_6_llama_decode_h100.json`: Llama-3.1-8B BF16 single-request decode in Hugging Face transformers
+  (`decode_eager_compiled.py`, 502-token prompt, 128 tokens, five runs): 15.8 ms per token eager and 8.8 ms with
+  `torch.compile` and a static cache, the H100 values of Table 8.5. With `mode="reduce-overhead"` all five runs exited
+  after Inductor logged "skipping cudagraphs due to mutated inputs".
+
+With vLLM 0.33.0 on the same kind of node: [`results/draft_speculation_h100_2026-11-29.json`](results/draft_speculation_h100_2026-11-29.json)
+(Llama-3.2-1B drafting for Llama-3.1-8B, γ = 1, 2, 4, 8; best γ 2 at 1.47× batch-1 TPOT speedup, γ 8 at 0.78×;
+`draft_speculation.py`) and [`results/kv_littles_law_h100_2026-11-29.json`](results/kv_littles_law_h100_2026-11-29.json)
+(452,240 KV tokens against 452,280 from 131,072 bytes per token; Little's law 140.6 against 139.9 requests in flight at
+48 req/s; `kv_littles_law.py`).
+
 ## Versions
 
 The case study pins vLLM 0.32.0 in its own image (vLLM pins its own PyTorch build). Set `CH08_VLLM` to try another version, and record the version with your results: serving engines change their defaults between releases.

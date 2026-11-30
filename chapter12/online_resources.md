@@ -185,6 +185,51 @@ chunked prefill on shared GPUs is usually the better first step.
 **Explanation.** *Disaggregated prefill and decode*, Code 12.3 and Figure 12.4 (the reasoning workload, with long
 outputs, needs twenty times more decode than prefill); Principle #48.
 
+## Additional measurements (November 2026)
+
+### Energy per output token
+
+GPU board energy from NVML's total-energy counter, read at the start and end of each measurement window, on one NVIDIA
+H100 80GB HBM3 (SXM, 700 W) of a GPU cluster node, 29 November 2026, vLLM 0.33.0 and PyTorch 2.14.0. The requests are the
+Chapter 8 RAG prompts (up to 512 tokens) with 128 output tokens. Batch 1 is 20 requests one after another; the load runs
+at the Chapter 8 H100 capacity of the 16-bit model for 120 seconds. Net values subtract the power of the loaded server
+with no requests (120 to 125 W); the idle GPU with no process drew 72.1 W. The energy covers the GPU board alone, without
+the host, cooling or idle capacity. Data: [`results/energy_per_token_h100_2026-11-29.json`](results/energy_per_token_h100_2026-11-29.json).
+
+| Model and format | Batch-1 TPOT (ms) | Batch-1 power (W) | J per output token, batch 1 (net) | Load (req/s) | Power (W) | J per output token under load (net) | Requests within objectives |
+|---|---|---|---|---|---|---|---|
+| Gemma-2B, FP16 | 2.46 | 398 | 1.02 (0.72) | 96 | 615 | 0.051 (0.041) | 100.0% |
+| Gemma-2B, FP8 W8A8 | 1.86 | 354 | 0.70 (0.45) | 96 | 518 | 0.043 (0.032) | 100.0% |
+| Llama-3.1-8B, BF16 | 6.49 | 442 | 2.93 (2.13) | 48 | 686 | 0.115 (0.095) | 100.0% |
+| Llama-3.1-8B, FP8 W8A8 | 4.30 | 395 | 1.76 (1.22) | 48 | 665 | 0.111 (0.091) | 100.0% |
+| Llama-3.1-8B, INT4 W4A16 AWQ | 4.23 | 369 | 1.62 (1.09) | 48 | 686 | 0.115 (0.095) | 86.1% |
+
+For Llama-3.1-8B, FP8 weights lowered the energy per output token by 40% at batch 1 and by 3% at 48 requests per second.
+A batch-1 Llama-3.1-8B BF16 request used 374 J, or 0.10 Wh, of GPU board energy.
+
+### Replay with recorded retrieval and batch-invariant mode
+
+100 E7 questions replayed with the search results recorded on 29 November 2026 (no retrieval service and no retriever
+process), on one H100 with vLLM 0.33.0 and the E7 configuration. Each pair compares two runs of the same 100 questions.
+Data: [`results/batch_invariance_replay_2026-11-29/`](results/batch_invariance_replay_2026-11-29/) (`E7_divergence.json`).
+
+| Pair | Identical answers | Wilson 95% interval | First difference: first model call / tool call / final answer |
+|---|---|---|---|
+| Default kernels, 0.5 tasks/s | 19% | 12.5% to 27.8% | 22 / 35 / 24 |
+| VLLM_BATCH_INVARIANT=1, 0.5 tasks/s | 20% | 13.3% to 28.9% | 20 / 30 / 30 |
+| VLLM_BATCH_INVARIANT=1, one task at a time | 91% | 83.8% to 95.2% | 0 / 3 / 6 |
+| Batch-invariant, 0.5 tasks/s against one at a time | 19% | 12.5% to 27.8% | 21 / 30 / 30 |
+| Default against batch-invariant, 0.5 tasks/s | 17% | 10.9% to 25.5% | 21 / 34 / 28 |
+
+vLLM used the FLASH_ATTN attention backend in both modes, and batch-invariant mode replaced the BF16 matrix
+multiplications with a Triton persistent kernel; the FP8 linear layers used the same block-scaled DeepGEMM kernel in both modes. The
+replay answers a search whose query differs from the recorded one by position or with the last recorded result, which
+applied to 24% to 33% of the searches. A replay of the same 100 questions on 30 November 2026 with BF16 weights and a
+BF16 KV cache gave identical answers for 59% of the questions in default mode and for 100% with VLLM_BATCH_INVARIANT=1
+and VLLM_USE_BREAKABLE_CUDAGRAPH=0, also with prefix caching and chunked prefill off, so the load-dependent differences
+of the FP8 configuration come from its FP8 linear layers or its FP8 KV cache
+([`results/bf16_batch_invariance_replay_2026-11-30/`](results/bf16_batch_invariance_replay_2026-11-30/)).
+
 ## References
 
 The 72 references for Chapter 12, numbered as in the text; [72] is listed here only.

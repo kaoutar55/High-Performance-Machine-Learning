@@ -2003,5 +2003,451 @@
   "total": 1.42,
   "limit": 2.0
  },
- "raw_files": "raw logs and per-request records kept with the book sources (not in this repository)"
+ "raw_files": "raw logs and per-request records kept with the book sources (not in this repository)",
+ "cell_D10": {
+  "date": "2026-11-29",
+  "question": "Which of prompt order, warm-up and client explains why Chapter 10's benchmark failed at 80 req/s while cell D passed?",
+  "answer": "The client. With Chapter 10's prompt order (serve_bench.sweep()'s sampling, the same draws) sent by Chapter 8's load generator, the server met both objectives for 100% of requests at 64, 72, 80 and 88 req/s in every repeat (capacity >= 88 req/s, the top of the grid; TTFT p99 at most 85 ms). Chapter 10's own client (serve_bench.py, httpx, chat endpoint) on a fresh server with the same prompts and draws reached a goodput share of 0.47 at 80 req/s without warm-up and 0.69 after one warm 60 s run (published: 0.656). The client process used 94-97% of one CPU core and sent requests at 54 req/s instead of 80, with a median send lag of 12-13 s, so the times it records include waiting in its own event loop. Warm-up accounts for part of the difference (0.47 cold, 0.69 warm); prompt order for none.",
+  "platform": "GPU cluster, 1 x NVIDIA H100 80GB HBM3 (SXM, 700 W), one Slurm job",
+  "env": {
+   "gpu": "NVIDIA H100 80GB HBM3",
+   "driver": "590.48.01",
+   "driver_cuda_version": "13.1",
+   "power_limit": "700.00 W",
+   "vllm": "0.33.0",
+   "torch": "2.14.0+cu130",
+   "transformers": "5.20.2",
+   "aiohttp": "3.14.5",
+   "httpx": "0.28.1",
+   "python": "3.11.18 (ch10serve environment, as cells A-D)",
+   "host_cpu": "Intel(R) Xeon(R) Platinum 8468",
+   "model": "meta-llama/Llama-3.1-8B-Instruct @ 0e9e39f249a16976918f6564b8830bc894c89659",
+   "gpu_state_job_start": {
+    "sm_clock": "345 MHz",
+    "power": "71.77 W",
+    "temp_c": "30"
+   },
+   "gpu_state_job_end": {
+    "sm_clock": "1980 MHz",
+    "power": "125.88 W",
+    "temp_c": "40"
+   },
+   "hotpot_eval_sha256_prefix": "52efd49abaac665b",
+   "pip_freeze": "kept with the raw records (book sources)"
+  },
+  "method": {
+   "cell_D10": "cell D (HotpotQA eval.jsonl[:500] with the chat template, prefix caching on, --max-model-len 4096, BF16) with serve_bench.sweep()'s prompt choice and arrival times: per rate a fresh random.Random(0) draws an exponential gap, the model name and a prompt (random.choice with replacement) for each request, 60 s of arrivals; requests sent by chapter08/loadgen.py one_request() on an absolute clock after cell D's 60 s warm-up at 32 req/s; fresh server per repeat",
+   "rates_req_s": [
+    64,
+    72,
+    80,
+    88
+   ],
+   "repeats": "repeat 1 sweeps 64-88 ascending; repeats 2 and 3 run the knee rate and the first failing rate (all passed: 88 and 80) in rotated order",
+   "schedule_check": "the regenerated schedule equals serve_bench.sweep()'s draws (4,880 arrivals at 80 req/s)",
+   "chapter10_client": "serve_bench.py unchanged: start_server('llama-3.1-8b', base) (vllm serve with --max-model-len 4096 --enable-prefix-caching, default dtype), its 20 single requests for TPOT, then sweep() at 80 req/s twice on the same server (cold: no earlier load; warm: right after the cold run). serve_bench.one() wrapped to record each request's start time, result or exception; client CPU time from time.process_time()"
+  },
+  "capacity_req_s": {
+   "ch8_rule_all_repeats": 88,
+   "ch10_rule_repeat1": 88,
+   "ch8_rule_repeat1": 88
+  },
+  "repeats": [
+   {
+    "repeat": 1,
+    "order": [
+     64,
+     72,
+     80,
+     88
+    ],
+    "server_startup_s": 104.04264974594116,
+    "warmup": {
+     "rate": 32,
+     "requests": 1920
+    },
+    "runs": {
+     "64": {
+      "requests": 3957,
+      "failed": 0,
+      "duration_s": 61.05047861998901,
+      "request_throughput": 64.81521667717783,
+      "share_ch8_rule": 1.0,
+      "share_ch10_rule": 1.0,
+      "ttft_ms": {
+       "p50": 33.356765285134315,
+       "p90": 42.063283827155836,
+       "p99": 55.656658895313754
+      },
+      "tpot_ms": {
+       "p50": 10.140413447745203,
+       "p99": 11.830742258842536
+      },
+      "reused_prompt_share": 1.0,
+      "text_chunks_per_token": 0.9999269490775841,
+      "prefix_hit_rate_tokens": 0.9428038710823049,
+      "position_in_repeat": 0,
+      "send_lag_max_ms": 2.0677082525608625,
+      "gpu": {
+       "samples": 62,
+       "sm_clock_mhz_start": 1980.0,
+       "sm_clock_mhz_end": 1980.0,
+       "sm_clock_mhz_p50": 1965.0,
+       "sm_clock_mhz_min": 1710.0,
+       "power_w_start": 502.52,
+       "power_w_end": 564.77,
+       "power_w_max": 692.6,
+       "clock_event_reasons": [
+        "0x0000000000000004"
+       ]
+      }
+     },
+     "72": {
+      "requests": 4411,
+      "failed": 0,
+      "duration_s": 61.13877275213599,
+      "request_throughput": 72.14734286346783,
+      "share_ch8_rule": 1.0,
+      "share_ch10_rule": 1.0,
+      "ttft_ms": {
+       "p50": 36.208963952958584,
+       "p90": 46.83249117806554,
+       "p99": 60.53376072086383
+      },
+      "tpot_ms": {
+       "p50": 11.154129708875118,
+       "p99": 13.01731347605058
+      },
+      "reused_prompt_share": 1.0,
+      "text_chunks_per_token": 0.9999326966674223,
+      "prefix_hit_rate_tokens": 0.9279069674950983,
+      "position_in_repeat": 1,
+      "send_lag_max_ms": 2.046360750433962,
+      "gpu": {
+       "samples": 62,
+       "sm_clock_mhz_start": 1980.0,
+       "sm_clock_mhz_end": 1980.0,
+       "sm_clock_mhz_p50": 1965.0,
+       "sm_clock_mhz_min": 1605.0,
+       "power_w_start": 130.78,
+       "power_w_end": 606.88,
+       "power_w_max": 697.26,
+       "clock_event_reasons": [
+        "0x0000000000000004"
+       ]
+      }
+     },
+     "80": {
+      "requests": 4880,
+      "failed": 0,
+      "duration_s": 61.179566896054894,
+      "request_throughput": 79.76519363550254,
+      "share_ch8_rule": 1.0,
+      "share_ch10_rule": 1.0,
+      "ttft_ms": {
+       "p50": 40.407845517620444,
+       "p90": 52.79774419032038,
+       "p99": 67.33150351326913
+      },
+      "tpot_ms": {
+       "p50": 12.209753749716118,
+       "p99": 14.340344557215968
+      },
+      "reused_prompt_share": 1.0,
+      "text_chunks_per_token": 0.9999391649590164,
+      "prefix_hit_rate_tokens": 0.9277573278473767,
+      "position_in_repeat": 2,
+      "send_lag_max_ms": 2.8877760208914083,
+      "gpu": {
+       "samples": 62,
+       "sm_clock_mhz_start": 1980.0,
+       "sm_clock_mhz_end": 1980.0,
+       "sm_clock_mhz_p50": 1875.0,
+       "sm_clock_mhz_min": 1515.0,
+       "power_w_start": 141.07,
+       "power_w_end": 623.92,
+       "power_w_max": 697.78,
+       "clock_event_reasons": [
+        "0x0000000000000004"
+       ]
+      }
+     },
+     "88": {
+      "requests": 5368,
+      "failed": 0,
+      "duration_s": 61.2700086128898,
+      "request_throughput": 87.61219594264422,
+      "share_ch8_rule": 1.0,
+      "share_ch10_rule": 1.0,
+      "ttft_ms": {
+       "p50": 45.696708373725414,
+       "p90": 61.74857555888593,
+       "p99": 84.74250338971615
+      },
+      "tpot_ms": {
+       "p50": 13.467246710550128,
+       "p99": 15.921429399488948
+      },
+      "reused_prompt_share": 1.0,
+      "text_chunks_per_token": 0.9999403292660208,
+      "prefix_hit_rate_tokens": 0.9298573626629701,
+      "position_in_repeat": 3,
+      "send_lag_max_ms": 2.144967464218439,
+      "gpu": {
+       "samples": 62,
+       "sm_clock_mhz_start": 1980.0,
+       "sm_clock_mhz_end": 1980.0,
+       "sm_clock_mhz_p50": 1800.0,
+       "sm_clock_mhz_min": 1515.0,
+       "power_w_start": 177.49,
+       "power_w_end": 680.01,
+       "power_w_max": 698.73,
+       "clock_event_reasons": [
+        "0x0000000000000004"
+       ]
+      }
+     }
+    }
+   },
+   {
+    "repeat": 2,
+    "order": [
+     88,
+     80
+    ],
+    "server_startup_s": 47.01448678970337,
+    "warmup": {
+     "rate": 32,
+     "requests": 1920
+    },
+    "runs": {
+     "88": {
+      "requests": 5368,
+      "failed": 0,
+      "duration_s": 61.246264420915395,
+      "request_throughput": 87.64616178234776,
+      "share_ch8_rule": 1.0,
+      "share_ch10_rule": 1.0,
+      "ttft_ms": {
+       "p50": 44.22495001927018,
+       "p90": 59.543591272085905,
+       "p99": 77.64676973223686
+      },
+      "tpot_ms": {
+       "p50": 13.15730521418741,
+       "p99": 15.610052244847743
+      },
+      "reused_prompt_share": 1.0,
+      "text_chunks_per_token": 0.9999010339046199,
+      "prefix_hit_rate_tokens": 0.9397839369385949,
+      "position_in_repeat": 0,
+      "send_lag_max_ms": 4.99581114116221,
+      "gpu": {
+       "samples": 62,
+       "sm_clock_mhz_start": 1980.0,
+       "sm_clock_mhz_end": 1980.0,
+       "sm_clock_mhz_p50": 1860.0,
+       "sm_clock_mhz_min": 1500.0,
+       "power_w_start": 515.0,
+       "power_w_end": 676.92,
+       "power_w_max": 699.29,
+       "clock_event_reasons": [
+        "0x0000000000000004"
+       ]
+      }
+     },
+     "80": {
+      "requests": 4880,
+      "failed": 0,
+      "duration_s": 61.156929512973875,
+      "request_throughput": 79.79471891185696,
+      "share_ch8_rule": 1.0,
+      "share_ch10_rule": 1.0,
+      "ttft_ms": {
+       "p50": 40.34131718799472,
+       "p90": 53.59938205219806,
+       "p99": 69.58760128822178
+      },
+      "tpot_ms": {
+       "p50": 12.086486445710532,
+       "p99": 14.321479950444846
+      },
+      "reused_prompt_share": 1.0,
+      "text_chunks_per_token": 0.9999295594262295,
+      "prefix_hit_rate_tokens": 0.9276950600046462,
+      "position_in_repeat": 1,
+      "send_lag_max_ms": 2.207838814810792,
+      "gpu": {
+       "samples": 62,
+       "sm_clock_mhz_start": 1980.0,
+       "sm_clock_mhz_end": 1980.0,
+       "sm_clock_mhz_p50": 1875.0,
+       "sm_clock_mhz_min": 1515.0,
+       "power_w_start": 178.73,
+       "power_w_end": 619.63,
+       "power_w_max": 699.14,
+       "clock_event_reasons": [
+        "0x0000000000000004"
+       ]
+      }
+     }
+    }
+   },
+   {
+    "repeat": 3,
+    "order": [
+     80,
+     88
+    ],
+    "server_startup_s": 43.01439929008484,
+    "warmup": {
+     "rate": 32,
+     "requests": 1920
+    },
+    "runs": {
+     "80": {
+      "requests": 4880,
+      "failed": 0,
+      "duration_s": 61.18224318511784,
+      "request_throughput": 79.7617044741999,
+      "share_ch8_rule": 1.0,
+      "share_ch10_rule": 1.0,
+      "ttft_ms": {
+       "p50": 39.45030365139246,
+       "p90": 51.816177088767304,
+       "p99": 68.36260600946845
+      },
+      "tpot_ms": {
+       "p50": 11.889782877213609,
+       "p99": 14.263408887750051
+      },
+      "reused_prompt_share": 1.0,
+      "text_chunks_per_token": 0.9999295594262295,
+      "prefix_hit_rate_tokens": 0.9391810820714116,
+      "position_in_repeat": 0,
+      "send_lag_max_ms": 2.9499039057405696,
+      "gpu": {
+       "samples": 62,
+       "sm_clock_mhz_start": 1980.0,
+       "sm_clock_mhz_end": 1980.0,
+       "sm_clock_mhz_p50": 1935.0,
+       "sm_clock_mhz_min": 1470.0,
+       "power_w_start": 506.9,
+       "power_w_end": 616.5,
+       "power_w_max": 699.82,
+       "clock_event_reasons": [
+        "0x0000000000000004"
+       ]
+      }
+     },
+     "88": {
+      "requests": 5368,
+      "failed": 0,
+      "duration_s": 61.26108523411676,
+      "request_throughput": 87.62495766252799,
+      "share_ch8_rule": 1.0,
+      "share_ch10_rule": 1.0,
+      "ttft_ms": {
+       "p50": 45.36944441497326,
+       "p90": 61.020435160025954,
+       "p99": 79.80254660826176
+      },
+      "tpot_ms": {
+       "p50": 13.314270944239233,
+       "p99": 15.531964789174028
+      },
+      "reused_prompt_share": 1.0,
+      "text_chunks_per_token": 0.9999301415797317,
+      "prefix_hit_rate_tokens": 0.9308896566968986,
+      "position_in_repeat": 1,
+      "send_lag_max_ms": 4.354636984247762,
+      "gpu": {
+       "samples": 62,
+       "sm_clock_mhz_start": 1980.0,
+       "sm_clock_mhz_end": 1980.0,
+       "sm_clock_mhz_p50": 1830.0,
+       "sm_clock_mhz_min": 1560.0,
+       "power_w_start": 165.71,
+       "power_w_end": 663.95,
+       "power_w_max": 697.82,
+       "clock_event_reasons": [
+        "0x0000000000000004"
+       ]
+      }
+     }
+    }
+   }
+  ],
+  "chapter10_client_80_req_s": {
+   "single_tpot_ms_median": 6.483354984084144,
+   "runs": [
+    {
+     "label": "cold",
+     "goodput_share_serve_bench": 0.4723360655737705,
+     "ttft_p90_ms_serve_bench": 720.0578860938549,
+     "requests": 4880,
+     "errors": {
+      "ReadError": 3
+     },
+     "intended_requests": 4880,
+     "achieved_send_rate": 54.633278807463405,
+     "send_lag_s": {
+      "p50": 11.723997805484078,
+      "p90": 26.315487460337348,
+      "max": 31.65779090962397
+     },
+     "ttft_ms": {
+      "p50": 341.04321664199233,
+      "p90": 720.008653588593,
+      "p99": 7114.71252426505
+     },
+     "tpot_ms_serve_bench": {
+      "p50": 45.68188068878953,
+      "p90": 84.81860866158968,
+      "p99": 93.28629188908963
+     },
+     "share_ttft_ok": 0.7653688524590164,
+     "share_tpot_ok": 0.5510245901639345,
+     "client_cpu_s": 87.907658586,
+     "wall_s": 93.1464007711038,
+     "client_cpu_share_of_one_core": 0.9437579751688163
+    },
+    {
+     "label": "warm",
+     "goodput_share_serve_bench": 0.6887295081967213,
+     "ttft_p90_ms_serve_bench": 896.9326349906623,
+     "requests": 4880,
+     "errors": {
+      "ReadError": 1
+     },
+     "intended_requests": 4880,
+     "achieved_send_rate": 53.819984959892274,
+     "send_lag_s": {
+      "p50": 13.24687213627156,
+      "p90": 28.367164492494165,
+      "max": 33.47840701771258
+     },
+     "ttft_ms": {
+      "p50": 357.74886794388294,
+      "p90": 895.7879948429761,
+      "p99": 7274.264057483529
+     },
+     "tpot_ms_serve_bench": {
+      "p50": 29.871357313822955,
+      "p90": 55.06483797289547,
+      "p99": 67.70869668216619
+     },
+     "share_ttft_ok": 0.7907786885245902,
+     "share_tpot_ok": 0.8540983606557377,
+     "client_cpu_s": 93.042162495,
+     "wall_s": 95.48955146223307,
+     "client_cpu_share_of_one_core": 0.9743700862580653
+    }
+   ]
+  },
+  "gpu_hours": {
+   "job": 0.32,
+   "group_limit": 6.0
+  }
+ }
 }
